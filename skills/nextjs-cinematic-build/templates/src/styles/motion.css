@@ -1,0 +1,68 @@
+/* Whole-site motion, matched to the hero. Scoped by html[data-motion] (calm | matched | bold); every moving rule is
+   gated on prefers-reduced-motion: no-preference, so reduced motion shows the finished page. Transform and opacity
+   only (plus one short blur on headings). --m is the amplitude: 1 matched, 1.5 bold. */
+html[data-motion="matched"] { --m: 1; }
+html[data-motion="bold"] { --m: 1.5; }
+
+/* decorative circuit traces running down the margins (wide screens only) */
+.trace-margins { display: none; }
+@media (min-width: 1200px) {
+  .trace-margins { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; color: var(--line); }
+  .trace-margins svg { position: absolute; top: 0; height: 100%; width: 56px; opacity: .8; }
+  .trace-margins .l { left: 6px; }
+  .trace-margins .r { right: 6px; transform: scaleX(-1); }
+  .trace-margins path { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .trace-margins .pulse { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 10 260; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--accent)); opacity: .9; }
+  .trace-margins .r .pulse { stroke: var(--accent-2); filter: drop-shadow(0 0 6px var(--accent-2)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trace-margins.live .pulse { animation: trace-run 9s linear infinite; }
+  .trace-margins.live .r .pulse { animation-duration: 12s; animation-delay: -4s; }
+  @keyframes trace-run { to { stroke-dashoffset: -540; } }
+
+  /* the slab rim: a lit line sweeps in at the top of every section, a spark rides it once */
+  html[data-motion] .section::before { content: ""; position: absolute; top: 0; left: var(--gutter); right: var(--gutter); height: 1px; transform-origin: left center; transform: scaleX(0); opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--accent) 18%, var(--accent-2) 82%, transparent); box-shadow: 0 0 14px color-mix(in oklab, var(--accent) 55%, transparent); }
+  html[data-motion] .section.in-view::before { animation: slab-sweep calc(1.5s / max(var(--m, 1), .5)) var(--ease-out) forwards; }
+  html[data-motion] .section::after { content: ""; position: absolute; top: -2px; left: var(--gutter); width: 36px; height: 5px; border-radius: 3px; opacity: 0; pointer-events: none;
+    background: radial-gradient(closest-side, var(--text), transparent); }
+  html[data-motion] .section.in-view::after { animation: slab-spark calc(1.5s / max(var(--m, 1), .5)) var(--ease-out) forwards; }
+  @keyframes slab-sweep { 0% { transform: scaleX(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: scaleX(1); opacity: .75; } }
+  @keyframes slab-spark { 0% { transform: translateX(0); opacity: 0; } 12% { opacity: 1; } 100% { transform: translateX(calc(100vw - var(--gutter) * 2 - 36px)); opacity: 0; } }
+
+  /* headings and copy arrive the way the hero captions do: depth, then drift */
+  html.js[data-motion] header[data-reveal]:not(.in) h2,
+  html.js[data-motion] .core-copy[data-reveal]:not(.in) h2 { opacity: 0; transform: translateY(calc(.45em * var(--m, 1))); filter: blur(calc(7px * var(--m, 1))); }
+  html[data-motion] .section h2 { transition: opacity 1s var(--ease-out), transform 1s var(--ease-out), filter 1s var(--ease-out); }
+  html.js[data-motion] [data-reveal]:not(.in) > p, html.js[data-motion] [data-reveal]:not(.in) > .kicker { opacity: 0; transform: translateY(calc(14px * var(--m, 1))); }
+  html[data-motion] [data-reveal] > p, html[data-motion] [data-reveal] > .kicker { transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); }
+  html[data-motion] [data-reveal].in > .kicker { transition-delay: .05s; }
+  html[data-motion] [data-reveal].in > h2 + p, html[data-motion] [data-reveal].in > .display + p { transition-delay: .18s; }
+  html[data-motion] [data-reveal].in > p ~ p { transition-delay: .3s; }
+
+  /* core samples: light climbs the cylinder, brighter while held */
+  html[data-motion] .core-body::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: calc(.55 + var(--p, 0) * .45);
+    background: repeating-linear-gradient(to top, transparent 0 46px, color-mix(in oklab, var(--text) 38%, transparent) 46px 49px, transparent 49px 90px); background-size: 100% 90px; }
+  html[data-motion] .core-sample.live .core-body::before { animation: core-climb calc(3.4s / max(var(--m, 1), .5)) linear infinite; }
+  @keyframes core-climb { to { background-position-y: -90px; } }
+
+  /* the portrait: one scan line as it is pulled up */
+  html[data-motion] .portrait-frame::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 2; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--accent-2), transparent); box-shadow: 0 0 18px var(--accent-2); }
+  html[data-motion] .portrait.in .portrait-frame::after { animation: portrait-scan 1.8s var(--ease-out) .25s both; }
+  @keyframes portrait-scan { 0% { top: 100%; opacity: 0; } 12% { opacity: 1; } 100% { top: 0; opacity: 0; } }
+
+  /* timeline: each dot rings once when it arrives */
+  html[data-motion] .timeline > li.in::before { animation: dot-ring 1.6s var(--ease-out) .2s both; }
+  @keyframes dot-ring { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent-2) 70%, transparent); } 100% { box-shadow: 0 0 0 calc(14px * var(--m, 1)) transparent; } }
+
+  /* the one call to action breathes */
+  html[data-motion] .contact .cta { animation: cta-glow 3.6s var(--ease-in-out) infinite alternate; }
+  html[data-motion] body.paused .contact .cta { animation-play-state: paused; }
+  @keyframes cta-glow { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 0%, transparent); } to { box-shadow: 0 0 calc(30px * var(--m, 1)) color-mix(in oklab, var(--accent) 45%, transparent); } }
+
+  /* the contour layer follows the descent (the page's scroll depth, set by MotionRuntime) */
+  html[data-motion] .env-lines { transform: translate3d(0, calc(var(--scroll-p, 0) * -9% * var(--m, 1)), 0) scale(1.04); transition: transform .2s linear; }
+  html[data-motion] .env.live .env-lines { animation: none; }
+}

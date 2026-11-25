@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "notes": "Lab budgets for the static export, served locally. Real-world numbers depend on the host and CDN.",
+  "jsKbGz": {
+    "home": 140,
+    "caseStudy": 110
+  },
+  "fonts": {
+    "maxFiles": 5,
+    "maxTotalKb": 120
+  },
+  "initialTransferKb": {
+    "desktopExcludingVideo": 600,
+    "mobile": 350
+  },
+  "heroVideoMb": {
+    "tier1": 6,
+    "tier2": 14
+  },
+  "imageKb": {
+    "bestFormatMax": 200,
+    "jpgFallbackMax": 400
+  },
+  "lighthouse": {
+    "mobile": {
+      "performance": 90,
+      "accessibility": 100,
+      "best-practices": 95,
+      "seo": 100,
+      "lcpMs": 2500,
+      "cls": 0.02,
+      "tbtMs": 150
+    },
+    "desktop": {
+      "performance": 90,
+      "accessibility": 100,
+      "best-practices": 95,
+      "seo": 100,
+      "lcpMs": 2000,
+      "cls": 0.02,
+      "tbtMs": 150
+    }
+  },
+  "contrast": {
+    "bandWorstPixelMin": 3.5
+  },
+  "flick": {
+    "readableStepsAt120": 5,
+    "stepSizes": [
+      120,
+      240,
+      360
+    ]
+  },
+  "portraitSsimMin": 0.98,
+  "lazyJsKbGz": {
+    "home": 280,
+    "note": "the dynamically imported WebGL scene (three.js + react-three-fiber + our shaders); loaded after first paint, never in the critical path"
+  }
+}

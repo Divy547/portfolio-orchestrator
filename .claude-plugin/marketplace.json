@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "portfolio-orchestrator",
+  "description": "Marketplace for the portfolio-orchestrator skill set.",
+  "owner": { "name": "Divy547", "url": "https://github.com/Divy547" },
+  "plugins": [
+    {
+      "name": "portfolio-orchestrator",
+      "description": "Builds a cinematic developer portfolio end to end (creative direction, media, Next.js build, QA) at zero generation cost. Never deploys.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}
