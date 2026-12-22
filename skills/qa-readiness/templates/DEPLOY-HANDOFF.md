@@ -8,7 +8,7 @@ Canonical links, Open Graph tags and the sitemap need the real URL.
 
 1. Create `.env.production.local` in the project folder with one line: `NEXT_PUBLIC_SITE_URL=https://your-domain.example`
 2. Run `npm run build`.
-3. Run `node {{QA_STATIC}} --root . --release` (or ask Claude to "re-run release checks"). It must pass.
+3. Run `node {{QA_STATIC}} --root . --release` (or ask your agent to "re-run release checks"). It must pass.
 
 If the site will live under a sub-path (for example `https://example.com/portfolio/`), add `basePath: '/portfolio'` to `next.config.mjs` and rebuild; media paths are root-absolute otherwise.
 
@@ -31,5 +31,5 @@ Upload the **contents** of `out/` (not the folder itself) to any static host. `i
 
 ## Updating later
 
-- New portrait: drop it into `.portfolio/inbox/` and ask Claude to "add my portrait"; only the portrait and build steps rerun, no credits.
-- New project or refreshed GitHub numbers: ask Claude to "refresh the GitHub snapshot" or "add project X"; then rebuild and re-upload `out/`.
+- New portrait: drop it into `.portfolio/inbox/` and ask your agent to "add my portrait"; only the portrait and build steps rerun, no credits.
+- New project or refreshed GitHub numbers: ask your agent to "refresh the GitHub snapshot" or "add project X"; then rebuild and re-upload `out/`.

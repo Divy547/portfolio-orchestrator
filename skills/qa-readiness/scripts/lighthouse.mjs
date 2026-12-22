@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { rootArg, isMain, finish, budgets } from './common.mjs';
+import { freePort, rootArg, isMain, finish, budgets } from './common.mjs';
 
 const win = process.platform === 'win32';
 const npx = win ? 'npx.cmd' : 'npx';
@@ -42,7 +42,7 @@ export async function run(root) {
   const chrome = chromePath(root);
   if (!chrome) return { ok: false, check: 'lighthouse', errors: [{ note: 'No Chrome or Playwright Chromium found. Run: npx playwright install chromium' }], warnings, measured };
   if (!chrome.real) warnings.push({ note: 'Using Playwright Chromium (no installed Chrome found); scores are still valid lab numbers.' });
-  const port = 4174;
+  const port = await freePort();
   const lhCwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lh-'));
   const server = spawn(npx, ['serve', 'out', '-l', String(port), '--no-clipboard'], { cwd: root, shell: win, stdio: 'ignore' });
   try {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Assembles .portfolio/qa-report.md from the QA JSON, the ledger and run-state, and writes
 // DEPLOY-HANDOFF.md from the template (site-specific values filled in). Never deploys anything.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rootArg, readJSON, SKILL_DIR } from './common.mjs';
@@ -52,6 +53,7 @@ Spent ${spent}${cap ? ` of an approved cap of ${cap.cap}` : ' (no paid generatio
 
 ${blocked.length ? blocked.join('\n') : 'None.'}
 `;
+fs.mkdirSync(path.join(root, '.portfolio', 'qa'), { recursive: true });
 fs.writeFileSync(path.join(root, '.portfolio', 'qa-report.md'), md);
 
 const tpl = fs.readFileSync(path.join(SKILL_DIR, 'templates', 'DEPLOY-HANDOFF.md'), 'utf8');
@@ -66,6 +68,11 @@ const handoff = tpl
     : manifest.heroMode === 'procedural'
       ? 'a WebGL scene drawn in the visitor browser: there is no video file and nothing special to configure. The scene script is a separate cached chunk under `/_next/static/`; it needs the same long-cache setting as the rest of that folder.'
       : 'a still or code-drawn hero: nothing special to configure.')
-  .replaceAll('{{PORTRAIT}}', manifest.portrait?.status === 'ready' ? 'included' : 'pending (monogram placeholder ships)');
-fs.writeFileSync(path.join(root, 'DEPLOY-HANDOFF.md'), handoff);
-console.log('Wrote .portfolio/qa-report.md and DEPLOY-HANDOFF.md');
+  .replaceAll('{{PORTRAIT}}', { ready: 'included', drawn: 'drawn by the wall from a small map (the photo itself is not on the site)' }[manifest.portrait?.status] ?? 'pending (a placeholder with the initials ships)');
+// A handoff that somebody edited (a real address, deploy notes) is never overwritten: the new text goes beside it.
+const target = path.join(root, 'DEPLOY-HANDOFF.md'), mark = path.join(root, '.portfolio', 'qa', 'handoff.sha256');
+const sha = t => crypto.createHash('sha256').update(t).digest('hex');
+const mine = !fs.existsSync(target) || (fs.existsSync(mark) && fs.readFileSync(mark, 'utf8').trim() === sha(fs.readFileSync(target, 'utf8')));
+if (mine) { fs.writeFileSync(target, handoff); fs.writeFileSync(mark, sha(handoff) + '\n'); }
+else fs.writeFileSync(path.join(root, '.portfolio', 'DEPLOY-HANDOFF.new.md'), handoff);
+console.log(mine ? 'Wrote .portfolio/qa-report.md and DEPLOY-HANDOFF.md' : 'Wrote .portfolio/qa-report.md. DEPLOY-HANDOFF.md has been edited, so it was kept; the fresh version is .portfolio/DEPLOY-HANDOFF.new.md');

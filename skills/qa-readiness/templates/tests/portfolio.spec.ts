@@ -1,4 +1,4 @@
-// qa-template-version: 5 (procedural hero support, motion tier, role proof, contact actions, stack map)
+// qa-template-version: 7 (both ready themes: descent and flip-dot)
 // The real-browser self-test (qa-readiness). Each test maps to a checklist item in
 // qa-readiness/references/checklist.md. Runs against the static export served from out/.
 // Hero modes: procedural (WebGL scene, the default), video (external clip), still, css.
@@ -238,7 +238,8 @@ test('legibility: worst pixel under every band', async ({ page }, ti) => {
       const box = await page.evaluate(idx => {
         const band = document.querySelectorAll<HTMLElement>('.band')[idx];
         const lines = [...band.querySelectorAll<HTMLElement>('.band-line, .band-sub, .settle-sub')];
-        const rects = lines.map(l => l.getBoundingClientRect()).filter(r => r.width > 0);
+        // Where the letters are, not the whole box: a short line leaves the rest of its box empty.
+        const rects = lines.flatMap(l => { const r = document.createRange(); r.selectNodeContents(l.querySelector('.split') ?? l); return [...r.getClientRects()]; }).filter(r => r.width > 2);
         if (!rects.length) return null;
         const x = Math.min(...rects.map(r => r.left)), y = Math.min(...rects.map(r => r.top));
         const w = Math.max(...rects.map(r => r.right)) - x, h = Math.max(...rects.map(r => r.bottom)) - y;
@@ -449,14 +450,14 @@ test('contact: a link that opens everywhere, the address in plain text, a copy b
   await page.goto('/');
   const c = page.locator('#contact');
   await c.scrollIntoViewIfNeeded();
-  const cta = c.locator('a.cta');
+  const cta = c.locator('a.cta, a.disc-main');
   await expect(cta).toBeVisible();
   expect(await cta.getAttribute('href')).toMatch(/^https:\/\//); // not only a mailto
   const addr = c.locator('.contact-address');
   if (await addr.count()) {
     const email = (await addr.innerText()).trim();
     expect(email).toMatch(/.+@.+\..+/);
-    const copy = c.locator('.contact-actions button');
+    const copy = c.locator('.contact-actions button, .contact-discs button');
     if (await copy.count()) {
       const label = (await copy.first().innerText()).trim();
       await copy.first().click();
@@ -478,10 +479,44 @@ test('resume link: the published PDF downloads and is a real PDF', async ({ page
   expect((await res.body()).subarray(0, 4).toString()).toBe('%PDF');
 });
 
+test('skills dial: every project and skill is a button, and choosing a project marks its skills', async ({ page }, ti) => {
+  test.skip(!desktop(ti), 'desktop check');
+  const skills = read<{ sections?: { skills?: { style?: string } } }>('content/site.json', {}).sections?.skills;
+  test.skip(skills?.style !== 'dial', 'only for the dial style');
+  await page.goto('/');
+  const projects = page.locator('#skills .shapes-side button'), names = page.locator('#skills .dial li button');
+  await expect(projects).toHaveCount(caseSlugs.length);
+  expect(await names.count()).toBeGreaterThan(3);
+  await projects.first().scrollIntoViewIfNeeded();
+  const seen = new Set<string>();
+  for (let i = 0; i < caseSlugs.length; i++) {
+    await projects.nth(i).click();
+    await expect(projects.nth(i)).toHaveAttribute('aria-pressed', 'true');
+    const on = await page.locator('#skills .dial li button[data-on]').allInnerTexts();
+    expect(on.length).toBeGreaterThan(0);
+    seen.add(on.join());
+  }
+  if (caseSlugs.length > 1) expect(seen.size).toBeGreaterThan(1); // the marks change with the project
+});
+
+test('themes: the light theme switches on, stays after a reload, and has no axe violations', async ({ page }, ti) => {
+  test.skip(!desktop(ti), 'desktop check');
+  test.skip(!read<{ tokensLight?: unknown }>('content/site.json', {}).tokensLight, 'this theme has one set of colours');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const root = page.locator('html');
+  await page.getByRole('button', { name: 'Switch to the light theme' }).click();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
+});
+
 test('skills: grouped plain text when the rows style is used', async ({ page }, ti) => {
   test.skip(!desktop(ti));
   const skills = read<{ sections?: { skills?: { style?: string } } }>('content/site.json', {}).sections?.skills;
-  test.skip(!skills || skills.style === 'map', 'the map style has its own tests');
+  test.skip(!skills || ['map', 'dial'].includes(skills.style ?? ''), 'the map and dial styles have their own tests');
   await page.goto('/');
   expect(await page.locator('#skills .skill-group').count()).toBeGreaterThan(0);
   expect(await page.locator('#skills li').count()).toBeGreaterThan(3);

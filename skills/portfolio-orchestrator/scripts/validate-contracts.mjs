@@ -3,7 +3,10 @@
 // Usage: node validate-contracts.mjs --root <site> [--stage intake|creative|github-snapshot|assets-process|build-wire|all]
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs, rootFrom, out } from './lib.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 const args = parseArgs(process.argv.slice(2));
 const root = rootFrom(args);
@@ -36,7 +39,8 @@ function intake() {
   if (d.contact?.method === 'mailto' && !isStr(d.links?.email)) err(f, 'links.email required for mailto');
   if (!['provided', 'pending'].includes(d.portrait?.status)) err(f, 'portrait.status must be provided|pending');
   if (d.portrait?.status === 'provided' && !fs.existsSync(path.join(root, d.portrait.path || ''))) err(f, 'portrait.path does not exist');
-  if (!Array.isArray(d.flagships) || d.flagships.length < 1 || d.flagships.length > 3) err(f, 'flagships must list 1 to 3 projects');
+  if (!Array.isArray(d.flagships) || d.flagships.length < 1 || d.flagships.length > 5) err(f, 'flagships must list 1 to 5 projects');
+  else if (d.flagships.length > 3) warn(f, 'more than 3 flagships: every one needs a full case study, so make sure each has enough to say');
   if (!['procedural', 'tier1-mid', 'tier1-top', 'tier2', 'no-video'].includes(d.budget?.posture)) err(f, 'budget.posture invalid');
   const prov = d.heroProvider ?? 'procedural';
   if (!['procedural', 'file-drop', 'blender', 'higgsfield'].includes(prov)) err(f, 'heroProvider must be procedural|file-drop|blender|higgsfield');
@@ -62,12 +66,13 @@ function lookAndFeel(f, d) {
   const b = d.brief;
   if (!b) warn(f, 'no brief: ask the look-and-feel batch before the creative step');
   else {
-    if (!['descent', 'custom-scene', 'clip'].includes(b.theme)) err(f, 'brief.theme must be descent|custom-scene|clip');
+    if (!['descent', 'flip-dot', 'custom-scene', 'clip'].includes(b.theme)) err(f, 'brief.theme must be descent|flip-dot|custom-scene|clip');
     if (!['calm', 'cinematic', 'intense'].includes(b.mood)) err(f, 'brief.mood must be calm|cinematic|intense');
     if (!['brand', 'recommended', 'custom'].includes(b.palette?.source)) err(f, 'brief.palette.source must be brand|recommended|custom');
     if (['brand', 'custom'].includes(b.palette?.source) && !(Array.isArray(b.palette.colors) && b.palette.colors.length >= 1 && b.palette.colors.every(c => /^#[0-9a-fA-F]{6}$/.test(c)))) err(f, 'brief.palette.colors must list at least one #rrggbb colour for brand or custom');
     if (!['slow', 'medium', 'fast'].includes(b.speed)) err(f, 'brief.speed must be slow|medium|fast');
-    if (b.stack !== undefined && !['map', 'rows'].includes(b.stack)) err(f, 'brief.stack must be map|rows');
+    if (b.stack !== undefined && !['map', 'rows', 'dial'].includes(b.stack)) err(f, 'brief.stack must be map|rows|dial');
+    if (b.stack !== undefined && ['flip-dot', 'descent'].includes(b.theme) && (b.theme === 'flip-dot') !== (b.stack === 'dial')) err(f, 'brief.stack: dial goes with the flip-dot theme, map and rows with descent');
     if (b.cards !== undefined && !['bar', 'core-sample'].includes(b.cards)) err(f, 'brief.cards must be bar|core-sample');
     if (!['alternate', 'left', 'right', 'center'].includes(b.textSide)) err(f, 'brief.textSide must be alternate|left|right|center');
     if (b.references !== undefined && !Array.isArray(b.references)) err(f, 'brief.references must be a list');
@@ -197,7 +202,7 @@ function skillsAndContact(s) {
     if (!isStr(sk.heading)) err(f, 'sections.skills needs a heading');
     if (!SOURCES.includes(sk.source)) err(f, `sections.skills.source must be ${SOURCES.join('|')}`);
     if (!Array.isArray(sk.groups) || !sk.groups.length) err(f, 'sections.skills.groups must list at least one group');
-    if (sk.style !== undefined && !['map', 'rows'].includes(sk.style)) err(f, 'sections.skills.style must be map|rows');
+    if (sk.style !== undefined && !['map', 'rows', 'dial'].includes(sk.style)) err(f, 'sections.skills.style must be map|rows|dial');
     const wantStack = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, '.portfolio/intake.json'), 'utf8').replace(/^﻿/, '')).brief?.stack; } catch { return undefined; } })();
     if (wantStack && (sk.style ?? 'rows') !== wantStack) err(f, `sections.skills.style must match the intake choice (${wantStack})`);
     if (sk.style === 'map' && !isStr(sk.hub)) err(f, 'sections.skills.hub (the label at the centre of the map) is required for the map style');
@@ -208,7 +213,7 @@ function skillsAndContact(s) {
       for (const it of g.items) {
         const name = typeof it === 'string' ? it : it?.name;
         if (!isStr(name)) err(f, `sections.skills group "${g.name}" has an item without a name`);
-        if (it && typeof it === 'object') for (const slug of it.in || []) if (!flagshipSlugs.has(slug)) err(f, `sections.skills item "${name}" is tagged with "${slug}", which is not a flagship slug in content/projects.json`);
+        if (it && typeof it === 'object') for (const slug of [...(it.in || []), ...(it.makes || [])]) if (!flagshipSlugs.has(slug)) err(f, `sections.skills item "${name}" is tagged with "${slug}", which is not a flagship slug in content/projects.json`);
       }
     }
   }
@@ -270,10 +275,12 @@ function themeCheck(s) {
   const f = 'content/site.json';
   const theme = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, '.portfolio/intake.json'), 'utf8').replace(/^﻿/, '')).brief?.theme; } catch { return undefined; } })();
   const t = s.theme;
-  if (!t) { if (theme === 'custom-scene') warn(f, 'theme missing: without it a custom scene keeps the STRATA backdrop, margin traces and depth readout'); return; }
+  if (!t) { if (theme === 'flip-dot') err(f, 'theme missing: the intake chose flip-dot'); if (theme === 'custom-scene') warn(f, 'theme missing: without it a custom scene keeps the STRATA backdrop, margin traces and depth readout'); return; }
   if (!/^[a-z0-9-]+$/.test(t.id || '')) err(f, 'theme.id must be descent or a kebab-case name');
   if (theme === 'custom-scene' && t.id === 'descent') err(f, 'theme.id must name the custom scene: the intake did not choose the descent');
   if (theme === 'descent' && t.id !== 'descent') err(f, 'theme.id must be descent: that is what the intake chose');
+  if (theme === 'flip-dot' && t.id !== 'flip-dot') err(f, 'theme.id must be flip-dot: that is what the intake chose');
+  if (t.id === 'flip-dot') wallCheck(s);
   if (t.scope !== undefined && !['hero', 'page'].includes(t.scope)) err(f, 'theme.scope must be hero|page');
   if (t.backdrop !== undefined && !['contours', 'none'].includes(t.backdrop)) err(f, 'theme.backdrop must be contours|none');
   if (t.traces !== undefined && typeof t.traces !== 'boolean') err(f, 'theme.traces must be true or false');
@@ -282,6 +289,56 @@ function themeCheck(s) {
     if (!isStr(r.word)) err(f, 'theme.readout.word required');
     if (!Array.isArray(r.stops) || !r.stops.length || !r.stops.every(x => isStr(x?.id) && isStr(x?.label))) err(f, 'theme.readout.stops must be a list of { id, label }');
   }
+}
+
+/** WCAG contrast of two #rrggbb colours. */
+function contrast(a, b) {
+  const lum = h => { const [r, g, l] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * l; };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+/** The names in a source file, so this list never falls behind the theme (nextjs-cinematic-build/templates-wall). */
+function wallFile(name) {
+  const own = path.join(root, 'src/components/wall', name), ready = path.join(HERE, '../../nextjs-cinematic-build/templates-wall/src/components/wall', name);
+  const file = [own, ready].find(p => fs.existsSync(p));
+  return file ? fs.readFileSync(file, 'utf8') : '';
+}
+/** The flip-dot theme: two sets of colours, a name the wall can write, and pictures that exist. */
+function wallCheck(s) {
+  const f = 'content/site.json', hex = /^#[0-9a-fA-F]{6}$/;
+  if (!s.tokensLight) err(f, 'tokensLight required: the flip-dot theme has a light mode');
+  for (const [name, t] of [['tokens', s.tokens], ['tokensLight', s.tokensLight]]) {
+    if (!t) continue;
+    const bad = ['canvas', 'panel', 'text', 'textSecondary', 'line', 'accent', 'accentAlt'].filter(k => !hex.test(t[k] || ''));
+    if (name === 'tokensLight') for (const k of bad) err(f, `tokensLight.${k} must be #rrggbb`);
+    if (bad.length) continue;
+    // Text, and the accent as text, sit on the canvas. The canvas colour is the text on accent shapes.
+    for (const [k, min] of [['text', 7], ['textSecondary', 4.5], ['accent', 4.5], ['accentAlt', 7]]) { const c = contrast(t[k], t.canvas); if (c < min) err(f, `${name}.${k} on canvas has contrast ${c.toFixed(1)}, needs ${min}`); }
+    if (t.shape !== undefined && !hex.test(t.shape)) err(f, `${name}.shape must be #rrggbb`);
+    else if (t.shape && contrast(t.shape, t.canvas) < 3) err(f, `${name}.shape on canvas has contrast ${contrast(t.shape, t.canvas).toFixed(1)}, needs 3: the contact button has its label on it`);
+  }
+  const letters = new Set([...wallFile('glyphs.ts').matchAll(/"(\\?.)":\s*\[/g)].map(m => m[1].slice(-1)));
+  const canWrite = (text, where) => { const miss = [...new Set(text)].filter(c => !letters.has(c) && !letters.has(c.toUpperCase())); if (letters.size && miss.length) err(f, `${where} uses ${miss.join(' ')}, which the wall has no outline for (scripts/glyphs.py adds characters)`); };
+  const word = s.wall?.word ?? s.person?.name?.split(' ')[0] ?? '', extra = s.wall?.extra ?? '';
+  if (!isStr(word)) err(f, 'wall.word required: the name the wall writes');
+  canWrite(word + extra, 'wall.word');
+  if (word.length > 9 || extra.length > 9) warn(f, 'wall.word and wall.extra read best up to 9 letters: a longer name gets small');
+  const pics = new Set([...(wallFile('pics.ts').split('export const PICS')[1] ?? '').matchAll(/^\s{2}'?([\w-]+)'?: \{ draw/gm)].map(m => m[1]));
+  const known = (id, where) => { if (pics.size && !pics.has(id)) err(f, `${where}: "${id}" is not a picture in components/wall/pics.ts (${[...pics].join(', ')})`); };
+  for (const it of s.sections?.experience?.items || []) if (it.pic !== undefined) known(it.pic, `experience item ${it.org}`);
+  const projects = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, 'content/projects.json'), 'utf8').replace(/^\uFEFF/, '')).projects; } catch { return []; } })().filter(p => p.flagship);
+  for (const p of projects) { if (p.pic === undefined) warn(f, `${p.slug} has no pic in projects.json: choose the picture that shows what it does`); else known(p.pic, p.slug); }
+  if (new Set(projects.map(p => p.pic)).size < projects.length) warn(f, 'two projects share a picture: give each its own');
+  for (const r of s.sections?.why?.reasons || []) {
+    if (!isStr(r.figure) || !isStr(r.heading) || !isStr(r.body)) { err(f, 'sections.why.reasons need figure, heading and body'); continue; }
+    canWrite(r.figure + (r.before ?? ''), `reason "${r.heading}"`);
+    // The wall is decoration: whoever cannot see it must find the same figure in the words.
+    if (!r.body.includes((r.figure.match(/[\d.,]+/) ?? [r.figure])[0])) err(f, `reason "${r.heading}": the figure ${r.figure} must also be in its body`);
+  }
+  if (s.sections?.why?.tools && !SOURCES.includes(s.sections.why.tools.source)) err(f, 'sections.why.tools.source required');
+  const skills = (s.sections?.skills?.groups || []).flatMap(g => g.items || []).length;
+  if (s.sections?.skills && (skills < 5 || skills > 14)) warn(f, `${skills} skills on the dial: 5 to 14 fit`);
+  if ((s.sections?.contact?.actions || []).length > 3) warn(f, 'the contact discs show the main link and the first 3 actions');
 }
 
 function sceneCheck(s) {
@@ -312,7 +369,9 @@ function manifest() {
   if (m.portrait?.status === 'ready') {
     checkImg(m.portrait, 'portrait');
     if (!(m.portrait.ssimMin >= 0.98)) err(f, 'portrait.ssimMin must be >= 0.98 (untouched-photo proof)');
-  }
+  } else if (m.portrait?.status === 'drawn') {
+    for (const n of ['tone', 'dark', 'light']) if (!fs.existsSync(pub(`/media/portrait/${n}.webp`))) err(f, `a drawn portrait needs public/media/portrait/${n}.webp (scripts/portrait-discs.py)`);
+  } else if (m.portrait?.status !== 'pending') err(f, 'portrait.status must be ready|drawn|pending');
   for (const i of m.images || []) checkImg(i, `image ${i.id}`);
   for (const v of m.videos || []) if (!fs.existsSync(pub(v.src))) err(f, `video missing: ${v.src}`);
 }

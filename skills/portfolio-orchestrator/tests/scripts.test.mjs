@@ -228,12 +228,98 @@ test('validator: a custom scene records its concept', () => {
   assert.equal(run({ ...good, references: ['https://example.com'] }).errors.length, 1);
 });
 
-test('preflight finds design-studio, and its absence never fails the check', () => {
+// ---------- ready-made themes ----------
+const SKILLS = path.join(SCRIPTS, '..', '..');
+const scaffold = (root, ...a) => { const r = spawnSync(process.execPath, [path.join(SKILLS, 'nextjs-cinematic-build', 'scripts', 'scaffold.mjs'), '--root', root, ...a], { encoding: 'utf8' }); return { code: r.status, err: r.stderr, json: r.stdout ? JSON.parse(r.stdout) : null }; };
+const has = (root, rel) => fs.existsSync(path.join(root, rel));
+
+for (const theme of ['descent', 'flip-dot']) test(`scaffold: ${theme} arrives complete, and its sample content passes the validator`, () => {
   const p = project();
-  const studio = path.join(p.root, 'studio');
-  p.file('studio/SKILL.md');
-  const go = env => JSON.parse(spawnSync(process.execPath, [path.join(SCRIPTS, 'preflight.mjs'), '--root', p.root], { encoding: 'utf8', env: { ...process.env, ...env } }).stdout);
-  assert.equal(go({ DESIGN_STUDIO: studio }).checks.designStudio.found, studio);
-  const none = go({ DESIGN_STUDIO: '', HOME: p.root, USERPROFILE: p.root });
-  assert.ok(!none.missing.includes('designStudio'));
+  assert.equal(scaffold(p.root, '--theme', theme, '--sample').code, 0);
+  assert.equal(has(p.root, 'src/components/wall/engine.ts'), theme === 'flip-dot');
+  assert.equal(has(p.root, 'src/components/hero/HeroScene.tsx'), theme === 'descent');
+  // every local import of every file exists
+  const files = fs.readdirSync(path.join(p.root, 'src'), { recursive: true }).map(String).filter(f => /\.tsx?$/.test(f));
+  for (const f of files) for (const [, spec] of fs.readFileSync(path.join(p.root, 'src', f), 'utf8').matchAll(/(?:from |import\(|import )'((?:\.|@\/)[^']+)'/g)) {
+    const base = spec.startsWith('@/') ? path.join('src', spec.slice(2)) : path.join('src', path.dirname(f), spec);
+    assert.ok(['', '.ts', '.tsx'].some(x => has(p.root, base + x)), `${f} imports ${spec}, which was not copied`);
+  }
+  const r = validate(p, 'creative');
+  assert.deepEqual(r.errors, []);
+});
+
+test('scaffold: a file that was edited is kept, and --force saves the old copy', () => {
+  const p = project();
+  scaffold(p.root, '--theme', 'descent');
+  p.file('src/app/page.tsx', 'mine');
+  const kept = scaffold(p.root, '--theme', 'flip-dot');
+  assert.equal(kept.code, 1);
+  assert.ok(kept.json.kept.includes('src/app/page.tsx'));
+  assert.ok(kept.json.leftovers.includes('src/components/hero/HeroScene.tsx'));
+  assert.equal(fs.readFileSync(path.join(p.root, 'src/app/page.tsx'), 'utf8'), 'mine');
+  assert.equal(scaffold(p.root, '--theme', 'flip-dot', '--force').code, 0);
+  assert.equal(fs.readFileSync(path.join(p.root, 'src/app/page.tsx.bak'), 'utf8'), 'mine');
+});
+
+test('scaffold: real content is never replaced by the sample, and an unknown theme is refused', () => {
+  const p = project();
+  p.file('content/site.json', { mine: true });
+  assert.match(scaffold(p.root, '--theme', 'flip-dot', '--sample').json.sample, /skipped/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(p.root, 'content/site.json'), 'utf8')).mine, true);
+  assert.equal(scaffold(p.root, '--theme', 'nope').code, 2);
+});
+
+test('validator: the flip-dot theme checks colours, letters, pictures and figures', () => {
+  const p = project();
+  scaffold(p.root, '--theme', 'flip-dot', '--sample');
+  const edit = (rel, fn) => { const f = path.join(p.root, rel), d = JSON.parse(fs.readFileSync(f, 'utf8')); fn(d); fs.writeFileSync(f, JSON.stringify(d)); };
+  edit('content/site.json', s => { s.tokensLight.accent = '#F0C060'; s.wall.word = 'MAЯA'; s.sections.why.reasons[0].body = 'No figure here.'; });
+  edit('content/projects.json', d => { d.projects[0].pic = 'teapot'; });
+  const { errors } = validate(p, 'creative');
+  for (const re of [/tokensLight\.accent on canvas has contrast/, /wall\.word uses Я/, /figure 3 must also be in its body/, /"teapot" is not a picture/]) assert.ok(errors.some(e => re.test(e)), `${re} not in ${errors.join('; ')}`);
+});
+
+test('report: an edited DEPLOY-HANDOFF.md is kept', () => {
+  const p = project();
+  const report = () => spawnSync(process.execPath, [path.join(SKILLS, 'qa-readiness', 'scripts', 'report.mjs'), '--root', p.root], { encoding: 'utf8' });
+  p.file('content/site.json', { person: { name: 'A' } });
+  assert.equal(report().status, 0);
+  assert.equal(report().status, 0); // its own, unedited text may be refreshed
+  assert.ok(!has(p.root, '.portfolio/DEPLOY-HANDOFF.new.md'));
+  p.file('DEPLOY-HANDOFF.md', 'live at example.com');
+  report();
+  assert.equal(fs.readFileSync(path.join(p.root, 'DEPLOY-HANDOFF.md'), 'utf8'), 'live at example.com');
+  assert.ok(has(p.root, '.portfolio/DEPLOY-HANDOFF.new.md'));
+});
+
+// ---------- the skills themselves: every agent has to be able to load them ----------
+const SKILL_NAMES = ['cinematic-assets', 'creative-direction', 'nextjs-cinematic-build', 'portfolio-orchestrator', 'qa-readiness'];
+test('skills: the front matter follows the Agent Skills format', () => {
+  for (const name of SKILL_NAMES) {
+    const text = fs.readFileSync(path.join(SKILLS, name, 'SKILL.md'), 'utf8'), head = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1];
+    assert.ok(head, `${name}: no front matter`);
+    const fields = Object.fromEntries(head.split('\n').map(l => { const i = l.indexOf(': '); return [l.slice(0, i), l.slice(i + 2)]; }));
+    assert.equal(fields.name, name);
+    assert.ok(fields.description.length > 40 && fields.description.length <= 1024, `${name}: description is ${fields.description.length} characters, the limit is 1024`);
+    assert.ok(!/: |\s#/.test(fields.description), `${name}: a colon or hash breaks plain YAML in the description`);
+  }
+});
+
+test('plugin files: Claude Code, Codex and Gemini CLI agree on the version', t => {
+  const repo = path.join(SKILLS, '..'), files = ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'gemini-extension.json'].map(f => path.join(repo, f));
+  if (!files.every(f => fs.existsSync(f))) return t.skip('only in the repository');
+  assert.equal(new Set(files.map(f => JSON.parse(fs.readFileSync(f, 'utf8')).version)).size, 1);
+  assert.equal(fs.readFileSync(path.join(repo, 'GEMINI.md'), 'utf8'), fs.readFileSync(path.join(repo, 'AGENTS.md'), 'utf8'));
+});
+
+test('skills: every file a document points to exists, and nothing points at one computer', () => {
+  const walk = d => fs.readdirSync(d, { recursive: true }).map(String).filter(f => f.endsWith('.md') && !f.includes('node_modules') && !/open.(hallmark|unslop)/.test(f)).map(f => path.join(d, f));
+  for (const name of SKILL_NAMES) for (const file of walk(path.join(SKILLS, name))) {
+    const text = fs.readFileSync(file, 'utf8'), rel = path.relative(SKILLS, file);
+    assert.ok(!/~\/Projects|\/home\/|\$STUDIO/.test(text), `${rel} points at somebody's computer`);
+    for (const [, ref] of text.matchAll(/`((?:\.\.\/)*(?:[\w-]+\/)*(?:references|scripts|assets|templates|templates-wall|examples)\/[\w./-]+\.(?:md|mjs|json|py|html|ts|tsx))`/g)) {
+      const tries = [path.dirname(file), path.join(SKILLS, name), SKILLS, path.join(SKILLS, name, 'templates'), ...['templates', 'templates-wall'].map(t => path.join(SKILLS, 'nextjs-cinematic-build', t))];
+      assert.ok(tries.some(t => fs.existsSync(path.join(t, ref))), `${rel} points at ${ref}, which does not exist`);
+    }
+  }
 });

@@ -91,7 +91,12 @@ export function run(root) {
     const rep = readJSON(path.join(root, '.portfolio', 'review', 'portrait-ssim.json'), null);
     const min = budgets().portraitSsimMin;
     if (!rep || !(rep.min >= min)) errors.push({ check: 'portrait-ssim', note: `SSIM report missing or below ${min}` });
-  } else warnings.push({ check: 'portrait', note: 'portrait pending: monogram placeholder ships' });
+  } else if (man?.portrait?.status === 'drawn') {
+    // The wall draws it from a tiny map. A larger map would be the photo itself.
+    const map = path.join(root, 'public', 'media', 'portrait', 'tone.webp');
+    if (!fs.existsSync(map)) errors.push({ check: 'portrait', note: 'drawn portrait without public/media/portrait/tone.webp' });
+    else if (fs.statSync(map).size > 24 * 1024) errors.push({ check: 'portrait', note: 'tone.webp is too detailed: it must not be a readable photo (scripts/portrait-discs.py)' });
+  } else warnings.push({ check: 'portrait', note: 'portrait pending: the initials placeholder ships' });
 
   return { ok: errors.length === 0, check: 'verify-data', errors, warnings };
 }

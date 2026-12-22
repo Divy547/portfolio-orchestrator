@@ -312,7 +312,9 @@ function manifest() {
   const pImgs = groupImages(path.join(media, 'portrait'));
   const ssimFile = path.join(REVIEW, 'portrait-ssim.json');
   const ssimRep = fs.existsSync(ssimFile) ? readJSON(ssimFile) : null;
-  const portrait = pImgs.portrait && ssimRep?.pass ? { status: 'ready', ...pImgs.portrait, ssimMin: ssimRep.min } : { status: 'pending' };
+  const portrait = pImgs.portrait && ssimRep?.pass ? { status: 'ready', ...pImgs.portrait, ssimMin: ssimRep.min }
+    // scripts/portrait-discs.py of the flip-dot theme: the wall draws the portrait from tone.webp, the photo is not shipped
+    : ['tone', 'dark', 'light'].every(n => fs.existsSync(path.join(media, 'portrait', `${n}.webp`))) ? { status: 'drawn' } : { status: 'pending' };
   const projDir = path.join(media, 'projects');
   const images = Object.entries(groupImages(projDir)).map(([id, v]) => ({ id, ...v }));
   const vids = fs.existsSync(projDir) ? fs.readdirSync(projDir).filter(f => f.endsWith('.mp4')).map(f => {

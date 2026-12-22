@@ -2,9 +2,7 @@
 // Local toolchain check. Never installs anything. Writes .portfolio/preflight.json (merging Higgsfield meta if present).
 import path from 'node:path';
 import fs from 'node:fs';
-import os from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { parseArgs, rootFrom, writeJSONAtomic, readJSON, now, out } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2));
@@ -15,12 +13,6 @@ function run(cmd, a) {
   const r = spawnSync(cmd, a, { encoding: 'utf8', shell: win });
   return r.status === 0 ? (r.stdout || r.stderr || '').trim() : null;
 }
-
-// The design-studio skill holds the design sources and reference sites (references/design-sources.md). Optional.
-// This skill may be a symlink into another folder, so look beside it and in the usual skill folders.
-const here = path.dirname(fileURLToPath(import.meta.url));
-const studio = [process.env.DESIGN_STUDIO, path.resolve(here, '..', '..', 'design-studio'), path.join(os.homedir(), '.claude', 'skills', 'design-studio'), path.join(root, '.claude', 'skills', 'design-studio')]
-  .filter(Boolean).find(d => fs.existsSync(path.join(d, 'SKILL.md'))) ?? null;
 
 const nodeMajor = Number(process.versions.node.split('.')[0]);
 const ffmpegV = run('ffmpeg', ['-hide_banner', '-version']);
@@ -33,7 +25,6 @@ const checks = {
   ffprobe: { ok: !!run('ffprobe', ['-hide_banner', '-version']) },
   ffmpegAvif: { ok: /libaom-av1|libsvtav1/.test(encoders), note: 'optional: AVIF variants are skipped without it' },
   ffmpegWebp: { ok: /libwebp/.test(encoders), note: 'optional: WebP variants are skipped without it' },
-  designStudio: { ok: !!studio, found: studio, note: 'optional: design sources and reference sites; without it the run uses its own design rules only' },
   pathWithoutSpaces: { ok: !/\s/.test(root), found: root, note: 'spaces in the project path break some npm and ffmpeg tooling' },
 };
 const install = {

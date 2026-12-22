@@ -1,10 +1,14 @@
 // Shared helpers for QA scripts. Zero dependencies.
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const budgets = () => JSON.parse(fs.readFileSync(path.join(SKILL_DIR, 'references', 'budgets.json'), 'utf8'));
+
+/** A free port: another preview on a fixed port would otherwise be tested instead of this site. */
+export const freePort = () => new Promise((resolve, reject) => { const s = net.createServer(); s.on('error', reject); s.listen(0, () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
 
 export function rootArg(argv = process.argv.slice(2)) {
   const i = argv.indexOf('--root');

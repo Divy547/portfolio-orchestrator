@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Real-browser QA: Playwright suite (desktop in installed Chrome when present, mobile emulation)
 // plus Lighthouse. Installs the test templates on first run. Writes .portfolio/qa/browser.json.
-// Usage: node qa-browser.mjs --root <site> [--skip-lighthouse]
+// Usage: node qa-browser.mjs --root <site> [--skip-lighthouse | --playwright-only]
+// --playwright-only is for CI machines without a GPU: the exit code covers the tests, but browser.json still
+// says ok: false, because a finished site needs Lighthouse too.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { rootArg, SKILL_DIR } from './common.mjs';
+import { freePort, rootArg, SKILL_DIR } from './common.mjs';
 import { run as lighthouse, chromePath } from './lighthouse.mjs';
 
 const root = rootArg();
@@ -31,7 +33,8 @@ fs.copyFileSync(path.join(SKILL_DIR, 'references', 'budgets.json'), path.join(ro
 
 // 2. Playwright. Desktop uses installed Chrome (H.264) when available.
 const chrome = chromePath(root);
-const env = { ...process.env, ...(chrome?.real ? { PW_CHANNEL: 'chrome' } : {}) };
+const env = { ...process.env, QA_PORT: String(await freePort()), ...(chrome?.real ? { PW_CHANNEL: 'chrome' } : {}) };
+fs.rmSync(path.join(root, '.portfolio', 'qa', 'playwright.json'), { force: true }); // never read an older run's result
 const pw = spawnSync(npx, ['playwright', 'test'], { cwd: root, encoding: 'utf8', shell: win, env, timeout: 30 * 60 * 1000 });
 const reportFile = path.join(root, '.portfolio', 'qa', 'playwright.json');
 const tests = [];
@@ -50,11 +53,12 @@ const failed = tests.filter(t => !['passed', 'skipped'].includes(t.status));
 const playwright = { check: 'playwright', ok: pw.status === 0 && failed.length === 0 && tests.length > 0, browser: chrome?.real ? 'installed Chrome (desktop)' : 'Playwright Chromium', tests, failed, output: tests.length ? undefined : ((pw.stdout || '') + (pw.stderr || '')).slice(-3000) };
 
 // 3. Lighthouse.
-const lh = process.argv.includes('--skip-lighthouse') ? { check: 'lighthouse', ok: false, skipped: true, errors: [{ note: 'skipped by flag' }] } : await lighthouse(root);
+const testsOnly = process.argv.includes('--playwright-only');
+const lh = testsOnly || process.argv.includes('--skip-lighthouse') ? { check: 'lighthouse', ok: false, skipped: true, errors: [{ note: 'skipped by flag' }] } : await lighthouse(root);
 
 const report = { at: new Date().toISOString(), ok: playwright.ok && lh.ok, results: [playwright, lh] };
 fs.writeFileSync(path.join(root, '.portfolio', 'qa', 'browser.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(`${playwright.ok ? 'PASS' : 'FAIL'}  playwright  (${tests.filter(t => t.status === 'passed').length} passed, ${failed.length} failed, ${tests.filter(t => t.status === 'skipped').length} skipped)`);
 for (const t of failed) console.log(`   - [${t.project}] ${t.title}: ${t.error?.split('\n')[0] ?? t.status}`);
 console.log(`${lh.ok ? 'PASS' : 'FAIL'}  lighthouse  ${JSON.stringify(lh.measured ?? {})}`);
-process.exit(report.ok ? 0 : 1);
+process.exit((testsOnly ? playwright.ok : report.ok) ? 0 : 1);
