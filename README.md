@@ -26,7 +26,7 @@ Please use them as references, not as templates to copy. The skill will look for
 The first version is a strong start. What makes it yours is what you do next:
 
 - **Change things.** "The skills section is boring, show me three other ideas." "Make it calmer."
-- **Add something you love.** A number, a joke, a hobby, a detail only your friends will get.
+- **Add something you love.** A hobby, a colour, a line in your own words.
 - **Give directions.** Say what feels off, even if you can't say why. "The photo doesn't fit the rest" is a great note.
 - **Throw things out.** If a section doesn't earn its place, remove it.
 - **Look at it on your phone**, then go another round.
