@@ -1,0 +1,63 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test skills/portfolio-orchestrator/tests/scripts.test.mjs
+  theme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [descent, flip-dot]
+    env:
+      SITE: /tmp/site
+      SKILLS: ${{ github.workspace }}/skills
+      NEXT_PUBLIC_SITE_URL: https://example.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Scaffold with the sample person
+        run: mkdir -p $SITE && node $SKILLS/nextjs-cinematic-build/scripts/scaffold.mjs --root $SITE --theme ${{ matrix.theme }} --sample
+      - run: npm install --no-audit --no-fund
+        working-directory: /tmp/site
+      - run: npx playwright install --with-deps chromium
+        working-directory: /tmp/site
+      - name: Capture the opening and prepare the media
+        working-directory: /tmp/site
+        run: |
+          node scripts/capture-hero.mjs --root $SITE
+          node $SKILLS/cinematic-assets/scripts/media.mjs hero-still --root $SITE --poster .portfolio/raw/hero-capture/poster-1920.png --ending .portfolio/raw/hero-capture/ending-1920.png --mode procedural
+          node $SKILLS/cinematic-assets/scripts/media.mjs manifest --root $SITE --hero-mode procedural
+      - run: npm run build
+        working-directory: /tmp/site
+      - run: node $SKILLS/portfolio-orchestrator/scripts/validate-contracts.mjs --root $SITE --stage all
+      - run: node $SKILLS/qa-readiness/scripts/qa-static.mjs --root $SITE
+      - run: node $SKILLS/qa-readiness/scripts/qa-browser.mjs --root $SITE --playwright-only # Lighthouse needs a GPU to score a WebGL page fairly
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: qa-${{ matrix.theme }}
+          path: |
+            /tmp/site/.portfolio/qa
+            /tmp/site/test-results

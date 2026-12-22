@@ -1,0 +1,20 @@
+{
+  "name": "portfolio-orchestrator",
+  "version": "2.0.0",
+  "description": "Build a complete, production-ready developer portfolio website: interview, design, code, real GitHub data and a full QA pass. Never deploys.",
+  "author": { "name": "Divy547", "url": "https://github.com/Divy547" },
+  "homepage": "https://github.com/Divy547/portfolio-orchestrator",
+  "repository": "https://github.com/Divy547/portfolio-orchestrator",
+  "license": "MIT",
+  "keywords": ["portfolio", "nextjs", "webgl", "developer-portfolio", "static-site"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Portfolio Orchestrator",
+    "shortDescription": "Builds a developer portfolio site end to end",
+    "longDescription": "Asks what you want, designs a site around your own work, builds it with Next.js and WebGL, and tests it. Costs nothing by default and never deploys.",
+    "developerName": "Divy547",
+    "category": "Coding",
+    "websiteURL": "https://github.com/Divy547/portfolio-orchestrator",
+    "defaultPrompt": ["Build my portfolio website", "Resume my portfolio"]
+  }
+}

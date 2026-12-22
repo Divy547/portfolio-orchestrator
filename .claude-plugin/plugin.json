@@ -1,8 +1,8 @@
 {
   "name": "portfolio-orchestrator",
   "displayName": "Portfolio Orchestrator",
-  "version": "1.0.0",
-  "description": "Build a complete, production-ready cinematic developer portfolio in one resumable run: Next.js static export, a procedural WebGL hero scrubbed by scroll, your real portrait, verified GitHub data, deep case studies, and a full QA pass. Zero generation cost by default. Never deploys.",
+  "version": "2.0.0",
+  "description": "Build a complete, production-ready developer portfolio in one resumable run: a Next.js static site with a WebGL scene (two ready themes or a new one from your own work), your real portrait, verified GitHub data, deep case studies and a full QA pass. Zero generation cost by default. Never deploys.",
   "author": { "name": "Divy547", "url": "https://github.com/Divy547" },
   "homepage": "https://github.com/Divy547/portfolio-orchestrator",
   "repository": "https://github.com/Divy547/portfolio-orchestrator",
