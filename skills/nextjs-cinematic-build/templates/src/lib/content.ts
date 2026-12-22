@@ -46,7 +46,8 @@ export type ProofSpec = {
   log: Record<'accepted' | 'duplicate' | 'outbox' | 'claimed' | 'enqueued' | 'posting' | 'delivered' | 'failed' | 'retry' | 'deadLetter' | 'replay' | 'receiverUp' | 'receiverDown' | 'idle', string>;
   disclaimer: string;
 };
-export type Section = { kicker: string; heading: string; body?: string[] };
+export type Section = { kicker?: string; // optional: leave it out unless it says something the heading does not
+  heading: string; body?: string[] };
 /** A contact action that works without a mail client: a link (LinkedIn, GitHub, a PDF, a webmail compose URL, mailto) or a copy button. */
 export type ContactAction =
   | { kind: 'link'; label: string; href: string }
@@ -54,15 +55,30 @@ export type ContactAction =
 /** Optional skills section: plain grouped text from the résumé (no bars, no logos). */
 export type SkillItem = string | { name: string; in?: string[] };
 export type SkillsSection = {
-  kicker: string; heading: string; note?: string; source: 'resume' | 'you-said';
+  kicker?: string; heading: string; note?: string; source: 'resume' | 'you-said';
   /** `map` (an interactive architecture map, the recommendation) or `rows` (plain grouped text). */
   style?: 'map' | 'rows';
   hub?: string; // the label at the centre of the map (the role)
   /** `items[].in` lists flagship slugs whose repo shows that technology (tagged from the code, never guessed). */
   groups: { name: string; items: SkillItem[] }[];
 };
+/** Which world the page lives in. Absent means the built-in STRATA descent with all its trimmings. Any other id
+ *  starts clean: no contour backdrop, no margin traces, no readout, unless the theme asks for them. */
+export type ThemeReadout = {
+  word: string;                             // "depth" gives "depth 02 / logic"
+  stops: { id: string; label: string }[];   // in page order; id matches data-depth or a band's depthLabel
+  rail?: string | null;                     // the faint line on wide screens, for example "at Portfolio.render"
+};
+export type ThemeSpec = {
+  id: string;                               // `descent` or a kebab-case name for a custom scene
+  scope?: 'hero' | 'page';                  // page: one fixed scene behind every section
+  backdrop?: 'contours' | 'none';
+  traces?: boolean;
+  readout?: ThemeReadout | null;
+};
 export type Site = {
   version: 1;
+  theme?: ThemeSpec;
   meta: { title: string; description: string; locale: string };
   person: { name: string; role: string; email?: string };
   tokens: Record<'canvas' | 'panel' | 'text' | 'textSecondary' | 'line' | 'accent' | 'accentAlt' | 'scrim', string>;
@@ -127,6 +143,24 @@ export const getProjects = () => readJSON<{ version: 1; projects: Project[] }>('
 export const getSnapshot = () => readJSON<Snapshot>('data/github.snapshot.json', { version: 1, fetchedAt: '', user: null, repos: {} });
 export const getManifest = () =>
   readJSON<Manifest>('.portfolio/asset-manifest.json', { version: 1, heroMode: 'css', hero: null, portrait: { status: 'pending' }, images: [], videos: [] });
+
+const STRATA_READOUT: ThemeReadout = {
+  word: 'depth',
+  stops: ['surface', 'interface', 'logic', 'memory', 'metal', 'core', 'bedrock'].map(id => ({ id, label: id })),
+  rail: 'at Portfolio.render',
+};
+/** The theme with its defaults filled in. */
+export function themeOf(site: Site) {
+  const t = site.theme ?? { id: 'descent' };
+  const strata = t.id === 'descent';
+  return {
+    id: t.id,
+    strata,
+    backdrop: t.backdrop ?? (strata ? 'contours' : 'none'),
+    traces: t.traces ?? strata,
+    readout: t.readout === undefined ? (strata ? STRATA_READOUT : null) : t.readout,
+  };
+}
 
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 

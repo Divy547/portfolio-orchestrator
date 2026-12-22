@@ -18,8 +18,9 @@ const manifest = read<{ heroMode: string }>('.portfolio/asset-manifest.json', { 
 const budgets = read<{ contrast: { bandWorstPixelMin: number }; flick: { readableStepsAt120: number } }>(
   '.portfolio/qa/budgets.json', { contrast: { bandWorstPixelMin: 3.5 }, flick: { readableStepsAt120: 5 } });
 const caseSlugs = read<{ projects: Proj[] }>('content/projects.json', { projects: [] }).projects.filter(p => p.flagship && p.caseStudy).map(p => p.slug);
-const site = read<{ motion?: { tier: string }; proof?: { kind: string } | null }>('content/site.json', {});
+const site = read<{ theme?: { id: string; traces?: boolean }; motion?: { tier: string }; proof?: { kind: string } | null }>('content/site.json', {});
 const TIER = site.motion?.tier ?? 'calm';
+const TRACES = site.theme?.traces ?? (site.theme?.id ?? 'descent') === 'descent';
 const HAS_PROOF = site.proof?.kind === 'event-pipeline';
 const PAGES = ['/', ...caseSlugs.map(s => `/work/${s}/`)];
 const VIDEO = manifest.heroMode === 'video';
@@ -55,7 +56,8 @@ const bandOpacities = (page: Page) => page.evaluate(() => [...document.querySele
 async function bandVisible(page: Page, idx: number, min = 0.95) {
   await expect.poll(async () => (await bandOpacities(page))[idx] ?? 0, { timeout: 20_000, intervals: [250, 500, 1000] }).toBeGreaterThanOrEqual(min);
 }
-const sceneReady = (page: Page) => expect(page.locator('.stage')).toHaveClass(/scene-ready/, { timeout: 90_000 });
+// On the hero stage (scope hero) or on a fixed backdrop behind the whole page (scope page).
+const sceneReady = (page: Page) => expect(page.locator('.scene-ready').first()).toBeAttached({ timeout: 90_000 });
 /** Wait until the hero is showing its real picture (video decoded, or WebGL scene drawn). */
 async function heroReady(page: Page) {
   if (VIDEO) await expect(page.locator('.stage')).toHaveClass(/video-ready/, { timeout: 60_000 });
@@ -360,7 +362,7 @@ test('motion tier: the page carries the chosen tier and its vocabulary', async (
   test.skip(!desktop(ti) || TIER === 'calm', 'calm ships no extra motion');
   await page.goto('/');
   expect(await page.evaluate(() => document.documentElement.dataset.motion)).toBe(TIER);
-  await expect(page.locator('.trace-margins')).toBeAttached();
+  await expect(page.locator('.trace-margins')).toHaveCount(TRACES ? 1 : 0); // margin traces belong to the descent unless the theme asks for them
   // each section gets its slab rim once it is seen
   await page.locator('#work').scrollIntoViewIfNeeded();
   await expect(page.locator('#work')).toHaveClass(/in-view/, { timeout: 10_000 });

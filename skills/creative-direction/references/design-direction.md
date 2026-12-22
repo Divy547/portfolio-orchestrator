@@ -1,6 +1,8 @@
 # Design Direction
 
-## The default direction: STRATA, "built all the way down"
+STRATA is the ready-made theme. If the user picked another one, use only **The design bar**, **The stack section** and **The role proof** from this file, and take the rest from `theme-options.md`.
+
+## The ready-made theme: STRATA, "built all the way down"
 
 A vertical descent through the software stack. Scrolling down literally goes deeper: interface, logic, memory, metal, core. The motion agrees with the scroll (law 1) on a vertical axis (law 6).
 
@@ -25,7 +27,7 @@ A vertical descent through the software stack. Scrolling down literally goes dee
 
 **One environment.** A fixed background of topographic contour lines drifting over 60 seconds or more, whisper-level. A mono depth readout in the nav (`depth 03 / logic`), updating at most 10 times a second and only on change. A faint stack-trace rail on wide screens (`at Work.render (strata:3)`), hidden on short or narrow screens.
 
-**Palette (thin-film interference on silicon wafers).** Starting tokens, finalised from the approved footage's grade:
+**Palette.** One option, thin-film interference on silicon wafers, for a user who picks violet and gold. It is not the default: use the user's own colours, or offer palettes that differ in kind.
 
 ```
 canvas #10121B   panel #181B28   line #2A2E40
@@ -46,6 +48,8 @@ scrim 5,6,12
 - One signature element gets the boldness budget; everything else stays quiet.
 - No two adjacent sections share a layout skeleton.
 - Banned as default reaches: cream + serif + terracotta; near-black + acid green; near-black + warm amber + high-contrast serif; hairline-border brutalism; Inter or Roboto as display. Allowed only when they genuinely are the subject's world, said out loud.
+- The house rules in `$STUDIO/SKILL.md` apply (`../../portfolio-orchestrator/references/design-sources.md`): no default purple, neon or glow, no labels above headings that add nothing, no numbering without a sequence.
+- The page has one theme from the opening to the footer. A strong hero followed by plain, unrelated sections is a failure.
 - The accent appears in rare doses: CTA, focus states, one or two moments of emphasis.
 - The canvas is never pure `#000` or `#fff`.
 - Whole-site motion follows the user's choice (`motion.tier`), never a fixed taste. `calm`: whisper level, self-drawing lines, one living element per section. `matched` (the recommendation when the hero is animated): the page uses the hero's vocabulary, so a visitor who loved the descent does not meet a flat page below it. `bold`: matched at 1.5x amplitude. Whatever the tier: transform and opacity (plus one short blur on headings), easing on everything, reduced motion shows the finished page, never overwhelming.

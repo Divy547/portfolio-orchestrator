@@ -32,6 +32,7 @@ Every file below is JSON (except the design package) and is checked by `validate
   "brief": {
     "theme": "descent",
     "themeNote": "",
+    "concept": null,
     "mood": "cinematic",
     "palette": { "source": "recommended", "colors": [], "note": "" },
     "speed": "medium",
@@ -56,6 +57,7 @@ Every file below is JSON (except the design package) and is checked by `validate
 - `facts[].source`: `resume` | `you-said`.
 - `person.roleFamily`: `backend` | `frontend` | `fullstack` | `devops` | `data` | `ml` | `mobile` | `other`. Asked, never guessed from the role line; it decides which role proof is offered.
 - `brief` is the look-and-feel batch (asked before `creative`; see `creative-direction/references/look-and-feel.md`). `theme`: `descent` (the built-in strata scene, ready), `custom-scene` (a new scene is written for the user, slower and riskier) or `clip` (a photoreal clip: needs `heroProvider` file-drop, blender or higgsfield). `mood`: `calm` | `cinematic` | `intense` (maps to scene fog and haze). `palette.source`: `brand` (the user's own colours, listed in `colors`), `recommended` or `custom`. `speed`: `slow` | `medium` | `fast` (maps to hero height 700, 500, 350 vh). `textSide`: `alternate` | `left` | `right` | `center`. `stack`: `map` (an interactive architecture map of the skill groups, the recommendation) | `rows` (plain grouped text); other stack styles are not built (see `design-direction.md`). `cards`: `bar` (a plain project card with a slim language bar; the recommendation, because most repos are 90 percent or more one language and a cylinder then reads as one flat block) | `core-sample` (the vertical language cylinder, hold to extract; best when a project's languages are varied). `references` are URLs or files in the inbox; `avoid` is the user's own do-not list.
+- `brief.concept` (needed when `theme` is `custom-scene`): `{ "name": "Night watch", "idea": "one sentence on what the visitor sees", "why": "the fact from their work it comes from", "moment": "the signature moment", "scope": "hero" | "page", "references": [{ "url": "https://...", "took": "one relationship" }] }`. `scope` `page` runs one scene behind every section. List only references you really opened.
 - `motion.tier`: `calm` (whisper-level, the old default) | `matched` (the hero's vocabulary across the whole page) | `bold` (matched at 1.5x amplitude). Asked, with `matched` recommended when the hero is animated.
 - `proof.kind`: `event-pipeline` (built in: an in-browser simulation of the delivery rules of `proof.project`, a flagship repo) | `request-trace` | `custom` (built for the user's real project, same honesty rules) | `none`. Asked after `roleFamily`.
 
@@ -66,6 +68,7 @@ Every file below is JSON (except the design package) and is checked by `validate
   "version": 1,
   "meta": { "title": "Name, Role", "description": "One sentence.", "locale": "en" },
   "person": { "name": "Full Name", "role": "Systems engineer", "email": "me@example.com" },
+  "theme": { "id": "descent" },
   "motion": { "tier": "matched" },
   "cards": { "style": "bar" },
   "proof": {
@@ -105,6 +108,8 @@ Every file below is JSON (except the design package) and is checked by `validate
 }
 ```
 
+- `theme` (optional; absent means `descent`). `id` is `descent` or a kebab-case name, and must agree with `brief.theme`. `descent` brings the contour backdrop, margin traces, depth readout and numbered case-study labels. Any other id starts without them. Optional: `scope` (`hero` | `page`), `backdrop` (`contours` | `none`), `traces` (boolean), and `readout` (`null`, or `{ "word": "stop", "stops": [{ "id": "work", "label": "workshop" }], "rail": null }`, where each `id` matches a section's `data-depth` or a band's `depthLabel`; labels that match no stop are ignored). The readout is viewer-facing copy.
+- `kicker` is optional in every section. Leave it out unless it says something the heading does not. `proof.kicker` is still required, because it is the nav label.
 - `entrance`: `rise` | `scatter` | `drift` | `punch` | `blur` | `depth` (implemented in the build template) or a new name the build adds CSS for.
 - `hero.scene` (optional, every field has a default): tuning for the procedural scene. `seed` 0 to 1e6 (changes every layout choice, deterministically), `plates` 4 to 24 (strata slabs; the device tier trims it), `hazeAt` 0.1 to 0.9 (progress of the haze beat), `hazeWidth` 0.02 to 0.3, `decelFrom` 0.4 to 0.95 (where the descent begins to settle above the core), `fog` 0.5 to 1.6 (fog density multiplier; the brief's mood: calm about 1.25, cinematic 1, intense about 0.7) and `haze` 0.5 to 1.4 (haze beat strength). Colours come from `tokens`: `accent` is the violet traces, `accentAlt` the gold, `canvas` the fog and rock.
 - `cards.style` must equal `brief.cards` (`bar` or `core-sample`; default `core-sample` when absent). It switches the project cards on the home page and the case-study header.

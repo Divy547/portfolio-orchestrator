@@ -72,6 +72,16 @@ function lookAndFeel(f, d) {
     if (!['alternate', 'left', 'right', 'center'].includes(b.textSide)) err(f, 'brief.textSide must be alternate|left|right|center');
     if (b.references !== undefined && !Array.isArray(b.references)) err(f, 'brief.references must be a list');
     if (b.avoid !== undefined && !Array.isArray(b.avoid)) err(f, 'brief.avoid must be a list');
+    if (b.theme === 'custom-scene') {
+      // Warnings when absent, so intakes written before this field existed still run.
+      const c = b.concept;
+      if (!c) warn(f, 'brief.concept missing: record the theme the user picked (creative-direction/references/theme-options.md)');
+      else {
+        for (const k of ['name', 'idea', 'why', 'moment']) if (!isStr(c[k])) err(f, `brief.concept.${k} required`);
+        if (!['hero', 'page'].includes(c.scope)) err(f, 'brief.concept.scope must be hero|page');
+        if (c.references !== undefined && !(Array.isArray(c.references) && c.references.every(r => isStr(r?.url) && isStr(r?.took)))) err(f, 'brief.concept.references must be a list of { url, took }');
+      }
+    }
     if (b.theme === 'clip' && !['file-drop', 'blender', 'higgsfield'].includes(d.heroProvider)) err(f, 'brief.theme clip needs heroProvider file-drop|blender|higgsfield');
   }
   if (!d.motion) warn(f, 'no motion tier: ask calm|matched|bold before the creative step');
@@ -109,6 +119,7 @@ function creative() {
     if (!isStr(s.sections?.core?.portraitAlt)) err(f, 'sections.core.portraitAlt required');
     for (const it of s.sections?.experience?.items || []) if (!SOURCES.includes(it.source)) err(f, `experience item ${it.org} needs a source`);
     noTodo(f, s);
+    themeCheck(s);
     sceneCheck(s);
     motionAndProof(s);
     skillsAndContact(s);
@@ -183,7 +194,7 @@ function skillsAndContact(s) {
   const f = 'content/site.json';
   const sk = s.sections?.skills;
   if (sk) {
-    if (!isStr(sk.heading) || !isStr(sk.kicker)) err(f, 'sections.skills needs kicker and heading');
+    if (!isStr(sk.heading)) err(f, 'sections.skills needs a heading');
     if (!SOURCES.includes(sk.source)) err(f, `sections.skills.source must be ${SOURCES.join('|')}`);
     if (!Array.isArray(sk.groups) || !sk.groups.length) err(f, 'sections.skills.groups must list at least one group');
     if (sk.style !== undefined && !['map', 'rows'].includes(sk.style)) err(f, 'sections.skills.style must be map|rows');
@@ -252,6 +263,25 @@ function motionAndProof(s) {
   if (!/simulat/i.test(p.disclaimer || '')) err(f, 'proof.disclaimer must say it is a simulation (no measured or invented numbers presented as real)');
   const projects = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, 'content/projects.json'), 'utf8').replace(/^﻿/, '')).projects; } catch { return []; } })();
   if (!projects.some(x => x.slug === p.project && x.flagship)) err(f, `proof.project "${p.project}" must be the slug of a flagship in content/projects.json`);
+}
+
+/** site.theme: absent means the STRATA descent. A custom theme must not inherit the descent's words. */
+function themeCheck(s) {
+  const f = 'content/site.json';
+  const theme = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, '.portfolio/intake.json'), 'utf8').replace(/^﻿/, '')).brief?.theme; } catch { return undefined; } })();
+  const t = s.theme;
+  if (!t) { if (theme === 'custom-scene') warn(f, 'theme missing: without it a custom scene keeps the STRATA backdrop, margin traces and depth readout'); return; }
+  if (!/^[a-z0-9-]+$/.test(t.id || '')) err(f, 'theme.id must be descent or a kebab-case name');
+  if (theme === 'custom-scene' && t.id === 'descent') err(f, 'theme.id must name the custom scene: the intake did not choose the descent');
+  if (theme === 'descent' && t.id !== 'descent') err(f, 'theme.id must be descent: that is what the intake chose');
+  if (t.scope !== undefined && !['hero', 'page'].includes(t.scope)) err(f, 'theme.scope must be hero|page');
+  if (t.backdrop !== undefined && !['contours', 'none'].includes(t.backdrop)) err(f, 'theme.backdrop must be contours|none');
+  if (t.traces !== undefined && typeof t.traces !== 'boolean') err(f, 'theme.traces must be true or false');
+  const r = t.readout;
+  if (r) {
+    if (!isStr(r.word)) err(f, 'theme.readout.word required');
+    if (!Array.isArray(r.stops) || !r.stops.length || !r.stops.every(x => isStr(x?.id) && isStr(x?.label))) err(f, 'theme.readout.stops must be a list of { id, label }');
+  }
 }
 
 function sceneCheck(s) {

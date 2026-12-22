@@ -192,3 +192,48 @@ test('validator: the card style must match the intake choice', () => {
   const r = spawnSync(process.execPath, [path.join(SCRIPTS, 'validate-contracts.mjs'), '--root', p.root, '--stage', 'creative'], { encoding: 'utf8' });
   assert.ok(JSON.parse(r.stdout).errors.some(e => /cards\.style must match/.test(e)));
 });
+
+const validate = (p, stage) => JSON.parse(spawnSync(process.execPath, [path.join(SCRIPTS, 'validate-contracts.mjs'), '--root', p.root, '--stage', stage], { encoding: 'utf8' }).stdout);
+const themeErrors = (intakeTheme, theme) => {
+  const p = project();
+  p.file('.portfolio/intake.json', { brief: { theme: intakeTheme } });
+  p.file('content/site.json', theme === undefined ? {} : { theme });
+  const r = validate(p, 'creative');
+  return { errors: r.errors.filter(e => /site\.json: theme/.test(e)), warnings: r.warnings.filter(e => /site\.json: theme/.test(e)) };
+};
+
+test('validator: the theme block must agree with the intake, and older sites without one still pass', () => {
+  assert.deepEqual(themeErrors('descent', undefined), { errors: [], warnings: [] });
+  assert.deepEqual(themeErrors('descent', { id: 'descent' }).errors, []);
+  assert.equal(themeErrors('custom-scene', undefined).errors.length, 0);
+  assert.match(themeErrors('custom-scene', undefined).warnings[0], /keeps the STRATA backdrop/);
+  assert.match(themeErrors('custom-scene', { id: 'descent' }).errors[0], /must name the custom scene/);
+  assert.match(themeErrors('descent', { id: 'night-watch' }).errors[0], /must be descent/);
+  assert.deepEqual(themeErrors('custom-scene', { id: 'night-watch', scope: 'page', readout: { word: 'watch', stops: [{ id: 'work', label: 'lamps' }] } }).errors, []);
+  assert.match(themeErrors('custom-scene', { id: 'night-watch', readout: { word: 'watch', stops: [] } }).errors[0], /readout\.stops/);
+});
+
+test('validator: a custom scene records its concept', () => {
+  const run = concept => {
+    const p = project();
+    p.file('.portfolio/intake.json', { brief: { theme: 'custom-scene', ...(concept ? { concept } : {}) } });
+    const r = validate(p, 'intake');
+    return { errors: r.errors.filter(e => /brief\.concept/.test(e)), warnings: r.warnings.filter(e => /brief\.concept/.test(e)) };
+  };
+  assert.equal(run(null).errors.length, 0);
+  assert.equal(run(null).warnings.length, 1);
+  const good = { name: 'Night watch', idea: 'i', why: 'w', moment: 'm', scope: 'page', references: [{ url: 'https://example.com', took: 't' }] };
+  assert.deepEqual(run(good), { errors: [], warnings: [] });
+  assert.equal(run({ ...good, scope: 'all', why: '' }).errors.length, 2);
+  assert.equal(run({ ...good, references: ['https://example.com'] }).errors.length, 1);
+});
+
+test('preflight finds design-studio, and its absence never fails the check', () => {
+  const p = project();
+  const studio = path.join(p.root, 'studio');
+  p.file('studio/SKILL.md');
+  const go = env => JSON.parse(spawnSync(process.execPath, [path.join(SCRIPTS, 'preflight.mjs'), '--root', p.root], { encoding: 'utf8', env: { ...process.env, ...env } }).stdout);
+  assert.equal(go({ DESIGN_STUDIO: studio }).checks.designStudio.found, studio);
+  const none = go({ DESIGN_STUDIO: '', HOME: p.root, USERPROFILE: p.root });
+  assert.ok(!none.missing.includes('designStudio'));
+});

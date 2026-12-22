@@ -3,7 +3,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getSite, getProjects, getSnapshot, getManifest, strataFor, imageById, videoById, type Source } from '@/lib/content';
+import { getSite, getProjects, getSnapshot, getManifest, strataFor, themeOf, imageById, videoById, type Source } from '@/lib/content';
 import { CoreSample } from '@/components/CoreSample';
 import { ArchitectureDiagram } from '@/components/ArchitectureDiagram';
 import { CodeExcerpt } from '@/components/CodeExcerpt';
@@ -35,6 +35,7 @@ export default async function CaseStudy(props: Params) {
   const cs = p.caseStudy;
   const m = getManifest();
   const snap = getSnapshot();
+  const { strata } = themeOf(getSite()); // the numbered layer labels belong to the descent only
 
   return (
     <article className="case">
@@ -44,7 +45,7 @@ export default async function CaseStudy(props: Params) {
       </header>
 
       <section className="section layer" data-depth="interface" aria-labelledby="l-interface">
-        <p className="kicker mono">01 interface</p>
+        {strata ? <p className="kicker mono">01 interface</p> : null}
         <h2 id="l-interface" className="display">What it does</h2>
         <p>{cs.interface.summary}</p>
         <p className="muted">{cs.interface.audience}</p>
@@ -61,7 +62,7 @@ export default async function CaseStudy(props: Params) {
       </section>
 
       <section className="section layer" data-depth="logic" aria-labelledby="l-logic">
-        <p className="kicker mono">02 logic</p>
+        {strata ? <p className="kicker mono">02 logic</p> : null}
         <h2 id="l-logic" className="display">How it is built, and why</h2>
         <ArchitectureDiagram title={p.title} nodes={cs.logic.architecture.nodes} edges={cs.logic.architecture.edges} />
         <ol className="decisions">
@@ -77,14 +78,14 @@ export default async function CaseStudy(props: Params) {
       </section>
 
       <section className="section layer" data-depth="memory" aria-labelledby="l-memory">
-        <p className="kicker mono">03 memory</p>
+        {strata ? <p className="kicker mono">03 memory</p> : null}
         <h2 id="l-memory" className="display">Data and state <Src s={cs.memory.source} /></h2>
         <p>{cs.memory.dataModel}</p>
         <p>{cs.memory.stateFlow}</p>
       </section>
 
       <section className="section layer" data-depth="metal" aria-labelledby="l-metal">
-        <p className="kicker mono">04 metal</p>
+        {strata ? <p className="kicker mono">04 metal</p> : null}
         <h2 id="l-metal" className="display">Where it runs, and what broke <Src s={cs.metal.source} /></h2>
         <p>{cs.metal.infra}</p>
         <p>{cs.metal.performance}</p>
@@ -100,7 +101,7 @@ export default async function CaseStudy(props: Params) {
       </section>
 
       <section className="section layer" data-depth="core" aria-labelledby="l-core">
-        <p className="kicker mono">05 core</p>
+        {strata ? <p className="kicker mono">05 core</p> : null}
         <h2 id="l-core" className="display">What changed</h2>
         {cs.core.outcomes.length ? (
           <dl className="outcomes">

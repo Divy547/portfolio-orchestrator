@@ -16,6 +16,8 @@
 
 `MotionRuntime` adds `.in-view` to sections once, writes `--scroll-p` (0 to 1) in a rAF-throttled scroll listener only for `matched` and `bold`, and cleans up on unmount. `--m` is the amplitude: 1 matched, 1.5 bold. Add new moves inside the same media query, scoped to `html[data-motion]`, transform and opacity only.
 
+This vocabulary is STRATA's. For another theme the margin traces are off, and the other rules are rewritten in that theme's language (`custom-scene.md`).
+
 Budget: this is CSS and a few bytes of JS. Keep Lighthouse performance at 100; if `matched` costs frames on phones, turn off the margin traces first (they are already desktop-only), then the heading blur.
 
 ## The role proof (`site.json` `proof`)

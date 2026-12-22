@@ -55,7 +55,7 @@ export default function Home() {
       <section id="core" className="section core" data-depth="core" aria-labelledby="core-h">
         <Portrait portrait={m.portrait} alt={core.portraitAlt} name={site.person.name} shadow={site.tokens.canvas} highlight={site.tokens.text} />
         <div className="core-copy" data-reveal="">
-          <p className="kicker mono">{core.kicker}</p>
+          {core.kicker ? <p className="kicker mono">{core.kicker}</p> : null}
           <h2 id="core-h" className="display">{core.heading}</h2>
           {core.body?.map((p, i) => <p key={i}>{p}</p>)}
         </div>
@@ -63,7 +63,7 @@ export default function Home() {
 
       <section id="work" className="section work" data-depth="logic" aria-labelledby="work-h">
         <header data-reveal="">
-          <p className="kicker mono">{work.kicker}</p>
+          {work.kicker ? <p className="kicker mono">{work.kicker}</p> : null}
           <h2 id="work-h" className="display">{work.heading}</h2>
           {work.body?.map((p, i) => <p key={i}>{p}</p>)}
         </header>
@@ -84,7 +84,7 @@ export default function Home() {
       {skills ? (
         <section id="skills" className="section skills" data-depth="memory" aria-labelledby="skills-h">
           <header data-reveal="">
-            <p className="kicker mono">{skills.kicker}</p>
+            {skills.kicker ? <p className="kicker mono">{skills.kicker}</p> : null}
             <h2 id="skills-h" className="display">{skills.heading}</h2>
           </header>
           {skills.style === 'map' ? (
@@ -105,7 +105,7 @@ export default function Home() {
 
       <section id="experience" className="section experience" data-depth="bedrock" aria-labelledby="exp-h">
         <header data-reveal="">
-          <p className="kicker mono">{experience.kicker}</p>
+          {experience.kicker ? <p className="kicker mono">{experience.kicker}</p> : null}
           <h2 id="exp-h" className="display">{experience.heading}</h2>
         </header>
         <ol className="timeline">
@@ -121,7 +121,7 @@ export default function Home() {
 
       <section id="contact" className="section contact" data-depth="surface" aria-labelledby="contact-h">
         <div data-reveal="">
-          <p className="kicker mono">{contact.kicker}</p>
+          {contact.kicker ? <p className="kicker mono">{contact.kicker}</p> : null}
           <h2 id="contact-h" className="display">{contact.heading}</h2>
           {contact.body?.map((p, i) => <p key={i}>{p}</p>)}
           <a className="btn cta" href={contact.cta.href} {...(/^https?:/.test(contact.cta.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{contact.cta.label}</a>

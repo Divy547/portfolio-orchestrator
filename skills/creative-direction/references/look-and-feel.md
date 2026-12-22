@@ -1,6 +1,6 @@
 # Look and feel: what to ask, and what each answer builds
 
-The user decides how the site looks and moves. The skill proposes a default for every question, marks it "(Recommended)", and never designs before the answers are in. **Ask before `creative`; never reuse the STRATA default silently.** STRATA stays the recommended default only for a user with no preference, and the design package says that was the case.
+The user decides how the site looks and moves. The skill proposes a default for every question, marks it "(Recommended)", and never designs before the answers are in. **Ask before `creative`; never reuse the STRATA default silently.** STRATA is the default only for a user with no preference, and the design package says that was the case.
 
 Three clickable batches after the basics (look, feel, anything else), at most 4 questions each. Batch 3 is full: motion, optional demo, stack section, project cards. Free text goes under "Other". Be honest about what is ready and what costs more time.
 
@@ -8,9 +8,9 @@ Three clickable batches after the basics (look, feel, anything else), at most 4 
 
 | Question | Options (first is the recommendation) | Builds |
 |---|---|---|
-| **Theme.** What world should the opening animation live in? | **Descent through layers (ready)**: a camera falls down a shaft of glowing strata, haze beat, core at rest. / **A new scene made for you**: a different WebGL scene written from your idea (takes longer, more risk; the build skill writes it against the same contract). / **A photoreal clip**: you or Higgsfield make it (file-drop, Blender or Higgsfield provider; must have no watermark). / Other (describe). | `brief.theme` = `descent` / `custom-scene` / `clip`; `themeNote` holds the user's words. `clip` also sets the provider. |
+| **Theme.** What world should the site live in? | **STRATA (ready)**: a camera falls down a shaft of rock layers and rests above a core. / **Idea A** and **Idea B**: two new scenes from their own work, each named, with what a visitor sees and why it is theirs (`theme-options.md`; new code, takes longer, more risk). / **A photoreal clip**: you or Higgsfield make it (file-drop, Blender or Higgsfield provider; must have no watermark). / Other: their own idea. Put the best fit first and mark it recommended. | `brief.theme` = `descent` / `custom-scene` / `clip`; `themeNote` holds the user's words; for a new scene `brief.concept` holds the idea. `clip` also sets the provider. |
 | **Mood.** | **Cinematic**: balanced fog and haze. / **Calm**: denser fog, softer haze, slower feel. / **Intense**: clearer air, harder contrast. | `brief.mood` → `hero.scene.fog` and `haze`: calm 1.25 and 1.1, cinematic 1 and 1, intense 0.7 and 0.85. |
-| **Colours.** | **Use my brand colours**: read the colours from their project artwork, README badges or site, show the hex values and confirm. / **You choose**: pick a pairing that fits the theme. / **I'll give you colours**. | `brief.palette`. Brand colours become `accent` and `accentAlt`; the canvas stays a dark tint that is never `#000`. If the two accents are too close in hue, say so and propose the nearest clear pair. |
+| **Colours.** | **Use my brand colours**: read the colours from their project artwork, README badges or site, show the hex values and confirm. / **You choose**: show palettes that differ in kind at Approval A, one of them nearly colourless. Never fall back to violet and gold. / **I'll give you colours**. | `brief.palette`. Brand colours become `accent` and `accentAlt`; the canvas stays a dark tint that is never `#000`. If the two accents are too close in hue, say so and propose the nearest clear pair. |
 | **Speed.** | **Medium** (500vh) / **Slow and spacious** (700vh) / **Fast and punchy** (350vh) | `brief.speed` → `hero.heightVh`. |
 
 ## Batch 3: the feel, the stack, the cards and the optional demo
@@ -33,8 +33,8 @@ Three clickable batches after the basics (look, feel, anything else), at most 4 
 
 ## Rules
 
-- **Say what is built.** Today only the `descent` theme is ready. Anything else is `custom-scene` (new code) or `clip`. Do not promise a scene the templates cannot draw; say it will be new work and what it costs in time.
-- **Reference sites and images** are inspiration, never copied. Describe what you took from each in the design package.
+- **Say what is built.** Today only the `descent` theme is ready. Anything else is `custom-scene` (new code) or `clip`. Say it will be new work and may need extra review rounds.
+- **Reference sites and images** are inspiration, never copied. The user's own go in `brief.references`; the ones you found go in `brief.concept.references` with what you took from each. Where to look: `../../portfolio-orchestrator/references/design-sources.md`.
 - **If the user answers "you decide" to everything**, record that, use the recommended defaults, and list them in the package so the choices are visible and changeable.
 - **Look previews.** When the theme is `descent` and the colours are not fully fixed, capture the chosen look plus up to two alternates (`node scripts/look-preview.mjs`, zero credits) and show the frames at Approval A. For a first run this needs the build scaffold early (the orchestrator runs it during `creative`). Write `.portfolio/review/looks.json` with the variants: each is `{ id, label, tokens: { accent, accentAlt }, scene: { fog, haze, seed } }`.
 - **Changing an answer later** is cheap: edit `intake.json`, rerun `creative` (copy, tokens, scene) and the affected build steps.

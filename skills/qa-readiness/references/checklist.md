@@ -28,6 +28,22 @@ Run adversarially: prove it, never assume it. The user's last check is theirs, b
 | 23 | The stack map (when `skills.style` is `map`): one node per group, hovering or focusing a node changes the panel, every project tag links to a real case study, the no-JS list exists | `stack map` tests |
 | 22 | Contact works without a mail client: a primary link that opens everywhere, the address in plain text, a copy button that confirms, a webmail link; the published résumé link downloads a real PDF; a skills section exists when the résumé lists skills | `contact: ...` and `resume link` tests |
 
+| 24 | No other theme's words, colours or trimmings on a custom theme (no "depth 02 / logic", contour lines or violet accents left over from STRATA) | `motion tier` test (margin traces) + manual read of every page |
+| 25 | The design review below was run, and each finding was fixed or explained | manual, using design-studio's tools |
+
+## The design review (before the fresh-eyes pass)
+
+Tests prove that it works, not that it is good. Use `$STUDIO` from preflight (`../../portfolio-orchestrator/references/design-sources.md`). If it is missing, do steps 2 to 4 by eye and say so in the report.
+
+1. **Look at it.** With `npx serve out` running: `node $STUDIO/scripts/check.mjs http://localhost:3000 --out .portfolio/review/design-check`, then the same for one case study. Open every screenshot, and take your own in the middle of the hero, on desktop and phone.
+2. **Dull test.** Put the section screenshots side by side. Do they look like one world? With the headline covered, can you tell whose site this is? Is there something worth seeing in most of them?
+3. **Neighbour test.** Could another developer with the same title use this page by changing the name? If so, the idea is too general. Fix the idea, not the colours.
+4. **Motion.** Press everything twice, quickly, and reverse it halfway. Nothing jumps or queues.
+5. **Generic patterns.** `node $STUDIO/sources/hallmark/scripts/sloplint.mjs out/index.html out/_next/static/css/*.css`, plus a read of `sources/unslop/references/signs.md`. This is advice: fix what breaks a house rule or a choice in the design package. Ignore its stamp and token-naming findings, and its word limit. It reads each file on its own, so findings against `index.html` about focus, active or overflow styles are false when the CSS file has them. The pinned hero's `vh` height is deliberate.
+6. **Interface review** against `sources/web-design-guidelines/references/command.md`. Keep sentence case.
+
+This is a review, not a gate. It never overrides the user's choices, the contracts or the budgets, and never adds a dependency.
+
 ## The fresh-eyes pass (last, and different from auditing)
 
 Put the checklist down and look at the page as a recruiter or engineering lead with zero context. Does every element have its place, or does anything float unexplained? Is any parallel element unequal (a project without media while its siblings have it, a case study thinner than the others)? Does the page read as made for this one person, or does any stretch read as filler? Would a senior engineer reading a case study learn how this person thinks? Also ask: does the rest of the page feel like the same world as the hero (when the tier is `matched` or `bold`), and does the role proof tell a stranger what this person does within five seconds? Fix what the fresh eye catches before the user sees it.

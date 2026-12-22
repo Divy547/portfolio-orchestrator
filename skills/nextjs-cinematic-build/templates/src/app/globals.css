@@ -31,7 +31,7 @@ main:focus { outline: none; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; padding: .8em 1.4em; border-radius: 999px; border: 0; font: 600 1rem/1 var(--font-body), sans-serif; text-decoration: none; color: var(--canvas); background: var(--sheen); background-size: 160% 100%; background-position: 0% 50%; transition: background-position .6s var(--ease-out), transform .3s var(--ease-out); }
 .btn:hover { color: var(--canvas); background-position: 100% 50%; transform: translateY(-1px); }
-@media (pointer: coarse) { .btn, .nav nav a, .footer a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; } }
+@media (pointer: coarse) { .btn, .nav-name, .nav nav a, .footer a, .core-links a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; } }
 
 /* ---------- one environment: fixed contour layer ---------- */
 .env { position: fixed; inset: -5% 0; z-index: -1; color: var(--line); opacity: .55; pointer-events: none; }

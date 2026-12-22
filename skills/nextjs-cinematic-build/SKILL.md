@@ -1,13 +1,13 @@
 ---
 name: nextjs-cinematic-build
-description: Phase skill of portfolio-orchestrator. Scaffolds and wires the portfolio as a Next.js 15 App Router static export from proven templates - the procedural WebGL STRATA hero (Three.js and React Three Fiber, scroll-driven, tiered for mobile, with static and reduced-motion fallbacks), the optional video-scrub hero, core-sample strata from verified GitHub data, the real-portrait section, case-study pages with build-time diagrams and code, and the whole-site motion system. Use when the orchestrator reaches build-scaffold, github-snapshot, hero-capture or build-wire, or when the user asks to change the portfolio's code, layout, hero or interactions.
+description: Phase skill of portfolio-orchestrator. Scaffolds and wires the portfolio as a Next.js 15 App Router static export from proven templates - the procedural WebGL scene (the ready-made STRATA hero or a custom theme; Three.js and React Three Fiber, scroll-driven, tiered for mobile, with static and reduced-motion fallbacks), the optional video-scrub hero, core-sample strata from verified GitHub data, the real-portrait section, case-study pages with build-time diagrams and code, and the whole-site motion system. Use when the orchestrator reaches build-scaffold, github-snapshot, hero-capture or build-wire, or when the user asks to change the portfolio's code, layout, hero or interactions.
 ---
 
 # Next.js Cinematic Build
 
 You are the engineer who comes in after the creative package and designs the whole page around it. The templates in `templates/` are proven code; copy them, then adapt the layout. Do not rewrite the engine from memory.
 
-**Read first:** `references/procedural-scene.md` (the default hero: how it works, how to tune it, its limits), `references/scroll-engine.md` (the shared engine and the video hero) and `references/motion-and-proof.md` (the whole-site motion tiers, the role proof and the look previews). Copy rules live in `../qa-readiness/references/copy-rules.md`; design rules in `../creative-direction/references/design-direction.md`.
+**Read first:** `references/procedural-scene.md` (the default hero: how it works, how to tune it, its limits), `references/scroll-engine.md` (the shared engine and the video hero) and `references/motion-and-proof.md` (the whole-site motion tiers, the role proof and the look previews). For a theme other than STRATA also `references/custom-scene.md`. Outside design sources and components: `../portfolio-orchestrator/references/design-sources.md`. Copy rules live in `../qa-readiness/references/copy-rules.md`; design rules in `../creative-direction/references/design-direction.md`.
 
 **Inputs:** `content/site.json`, `content/projects.json`, `.portfolio/asset-manifest.json`, `data/github.snapshot.json`, `.portfolio/design-package.md`.
 
@@ -28,7 +28,7 @@ You are the engineer who comes in after the creative package and designs the who
 
 ## Motion tier and role proof (build-wire)
 
-Read `motion.tier` and `proof` from `content/site.json` (the creative step set them from the user's answers). The templates already honour them: `html[data-motion]`, `motion.css`, `TraceMargins`, `EventPipeline`. In build-wire, check the proof section sits directly after the hero, the nav links to it, and the page under `matched` or `bold` still reads as one family with the hero. A proof other than `event-pipeline` needs a new component (see `references/motion-and-proof.md`). Never change a viewer-facing string in TSX: strings come from `site.json`.
+Read `motion.tier` and `proof` from `content/site.json` (the creative step set them from the user's answers). Read `theme` too: any id other than `descent` turns off the contour backdrop, margin traces, depth readout and numbered layer labels, and needs its own scene (`references/custom-scene.md`). The templates already honour them: `html[data-motion]`, `motion.css`, `TraceMargins`, `EventPipeline`. In build-wire, check the proof section sits directly after the hero, the nav links to it, and the page under `matched` or `bold` still reads as one family with the hero. A proof other than `event-pipeline` needs a new component (see `references/motion-and-proof.md`). Never change a viewer-facing string in TSX: strings come from `site.json`.
 
 ## github-snapshot
 

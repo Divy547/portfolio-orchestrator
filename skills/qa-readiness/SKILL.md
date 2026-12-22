@@ -36,7 +36,7 @@ Each check also runs alone (`copy-gate.mjs`, `verify-data.mjs`, `check-budgets.m
    - gates, reduced motion, no-WebGL, video-blocked: restore the template behaviour (see the build skill's troubleshooting).
    - budgets or Lighthouse: trim JS first (client islands, dependencies), then fonts (weights), then media (`media.mjs` profiles).
 3. The motion-tier tests skip for `calm`; the role-proof tests skip when no proof is set. Under `matched` or `bold` and with an event-pipeline proof they must run and pass. Skipped tests are not passes. Tests skip by design when they do not apply (video tests under a procedural hero, desktop-only tests on mobile). A skip for a missing capability (no H.264 browser for a video hero) is different: tell the user and ask them to check in real Chrome at Approval B. Software-rendered runs cannot judge real GPU smoothness; ask the user to scroll the hero in their own browser at Approval B.
-4. Then the fresh-eyes pass from `checklist.md`. Fix what it finds.
+4. Then the design review and the fresh-eyes pass from `checklist.md`, in that order. Fix what it finds.
 5. Pass: `runstate.mjs done qa-browser`.
 
 ## handoff (after Approval B)

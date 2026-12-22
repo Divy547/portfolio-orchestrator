@@ -1,36 +1,41 @@
 'use client';
-// The mono depth readout in the nav and the faint stack-trace rail. Updates at most 10 times a
-// second and only when the label changes (delta-gated DOM writes).
+// The small position readout in the nav and the faint rail on wide screens. The words come from the theme
+// (content.ts themeOf): STRATA reads "depth 02 / logic"; another theme names its own stops or has no readout.
+// Updates at most 10 times a second and only when the stop changes (delta-gated DOM writes).
 import { useEffect, useRef } from 'react';
+import type { ThemeReadout } from '@/lib/content';
 
-const LAYERS = ['surface', 'interface', 'logic', 'memory', 'metal', 'core', 'bedrock'];
-
-export function DepthReadout() {
-  const readout = useRef<HTMLSpanElement>(null);
-  const rail = useRef<HTMLSpanElement>(null);
+export function DepthReadout({ readout: { word, stops, rail } }: { readout: ThemeReadout }) {
+  const readoutRef = useRef<HTMLSpanElement>(null);
+  const railRef = useRef<HTMLSpanElement>(null);
+  const text = (i: number) => `${word} ${String(i).padStart(2, '0')} / ${stops[i]?.label ?? ''}`;
+  const railText = (i: number) => `${rail} (${stops[i]?.label ?? ''}:${i})`;
   useEffect(() => {
-    let current = '', lastWrite = 0, timer: number | null = null, queued = '';
+    let current = 0, lastWrite = 0, timer: number | null = null, queued = 0;
     const write = () => {
       timer = null;
       if (queued === current) return;
       current = queued; lastWrite = performance.now();
-      const idx = Math.max(0, LAYERS.indexOf(current));
-      if (readout.current) readout.current.textContent = `depth ${String(idx).padStart(2, '0')} / ${current}`;
-      if (rail.current) rail.current.textContent = `at Portfolio.render (${current}:${idx})`;
+      if (readoutRef.current) readoutRef.current.textContent = text(current);
+      if (railRef.current) railRef.current.textContent = railText(current);
     };
     const onDepth = (e: Event) => {
-      queued = String((e as CustomEvent<string>).detail || 'surface');
+      const i = stops.findIndex(s => s.id === (e as CustomEvent<string>).detail);
+      if (i < 0) return; // not one of this theme's stops
+      queued = i;
       const wait = 100 - (performance.now() - lastWrite);
       if (wait <= 0) write();
       else if (timer === null) timer = window.setTimeout(write, wait);
     };
     window.addEventListener('strata:depth', onDepth);
     return () => { window.removeEventListener('strata:depth', onDepth); if (timer !== null) clearTimeout(timer); };
+    // The theme is build-time data: it never changes while the page is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
     <>
-      <span ref={readout} className="depth mono" aria-hidden="true">depth 00 / surface</span>
-      <span ref={rail} className="rail mono" aria-hidden="true">at Portfolio.render (surface:0)</span>
+      <span ref={readoutRef} className="depth mono" aria-hidden="true">{text(0)}</span>
+      {rail ? <span ref={railRef} className="rail mono" aria-hidden="true">{railText(0)}</span> : null}
     </>
   );
 }
