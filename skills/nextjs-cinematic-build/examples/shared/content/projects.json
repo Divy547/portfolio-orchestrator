@@ -1,0 +1,382 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "slug": "tidepost",
+      "repo": null,
+      "title": "Tidepost",
+      "oneLiner": "Sends a shop's messages again until they arrive.",
+      "flagship": true,
+      "pic": "retry",
+      "links": {
+        "live": null,
+        "repo": null
+      },
+      "media": [],
+      "selfReportedStack": [
+        {
+          "name": "TypeScript"
+        },
+        {
+          "name": "PostgreSQL"
+        },
+        {
+          "name": "Redis"
+        }
+      ],
+      "caseStudy": {
+        "interface": {
+          "summary": "Tidepost takes a message from a shop, saves it, and keeps trying to deliver it. A shop owner can see each attempt and send a message again by hand.",
+          "audience": "It is for small shops whose partners go offline without warning."
+        },
+        "logic": {
+          "architecture": {
+            "nodes": [
+              {
+                "id": "api",
+                "label": "HTTP API",
+                "layer": 0
+              },
+              {
+                "id": "db",
+                "label": "PostgreSQL",
+                "layer": 1
+              },
+              {
+                "id": "queue",
+                "label": "Redis queue",
+                "layer": 1
+              },
+              {
+                "id": "worker",
+                "label": "Worker",
+                "layer": 2
+              },
+              {
+                "id": "partner",
+                "label": "Partner",
+                "layer": 3
+              }
+            ],
+            "edges": [
+              {
+                "from": "api",
+                "to": "db",
+                "label": "save"
+              },
+              {
+                "from": "api",
+                "to": "queue",
+                "label": "job"
+              },
+              {
+                "from": "queue",
+                "to": "worker"
+              },
+              {
+                "from": "worker",
+                "to": "partner",
+                "label": "deliver"
+              },
+              {
+                "from": "worker",
+                "to": "db",
+                "label": "result"
+              }
+            ]
+          },
+          "decisions": [
+            {
+              "decision": "Save the message before answering the shop",
+              "alternatives": [
+                "Answer first and save later"
+              ],
+              "why": "A crash between the two steps would lose an order.",
+              "cost": "Every request waits for one database write.",
+              "source": "you-said"
+            },
+            {
+              "decision": "Wait longer after each failed attempt",
+              "alternatives": [
+                "Try again every few seconds"
+              ],
+              "why": "A partner that is coming back needs room to recover.",
+              "cost": "A message can arrive later than it could have.",
+              "source": "you-said"
+            }
+          ]
+        },
+        "memory": {
+          "dataModel": "One table holds messages and one holds attempts. An attempt is never changed after it is written.",
+          "stateFlow": "A message moves from waiting to sent, or to a list that a person looks at.",
+          "source": "you-said"
+        },
+        "metal": {
+          "infra": "One server runs the API and the worker as separate processes.",
+          "performance": "The worker takes jobs in small batches so that one slow partner cannot hold up the rest.",
+          "source": "you-said",
+          "hardestBug": {
+            "symptom": "Some messages were delivered twice.",
+            "rootCause": "The worker stopped after sending and before saving the result.",
+            "fix": "Each message carries a key, and the partner ignores a key it has seen.",
+            "source": "you-said"
+          }
+        },
+        "core": {
+          "outcomes": [
+            {
+              "claim": "Lost messages",
+              "value": "None since the message is saved first",
+              "source": "you-said"
+            }
+          ],
+          "retrospective": "I would add the page for failed messages at the start. It was the part people asked for most."
+        },
+        "code": []
+      }
+    },
+    {
+      "slug": "lampkeeper",
+      "repo": null,
+      "title": "Lampkeeper",
+      "oneLiner": "Watches a list of sites and says when one goes dark.",
+      "flagship": true,
+      "pic": "monitor",
+      "links": {
+        "live": null,
+        "repo": null
+      },
+      "media": [],
+      "selfReportedStack": [
+        {
+          "name": "Go"
+        },
+        {
+          "name": "PostgreSQL"
+        }
+      ],
+      "caseStudy": {
+        "interface": {
+          "summary": "Lampkeeper opens each address on a list every minute. After three failures in a row it opens an incident and writes to the owner once.",
+          "audience": "It is for people who run a few sites alone."
+        },
+        "logic": {
+          "architecture": {
+            "nodes": [
+              {
+                "id": "clock",
+                "label": "Scheduler",
+                "layer": 0
+              },
+              {
+                "id": "check",
+                "label": "Checker",
+                "layer": 1
+              },
+              {
+                "id": "rule",
+                "label": "Incident rule",
+                "layer": 2
+              },
+              {
+                "id": "db",
+                "label": "PostgreSQL",
+                "layer": 2
+              },
+              {
+                "id": "mail",
+                "label": "Email",
+                "layer": 3
+              }
+            ],
+            "edges": [
+              {
+                "from": "clock",
+                "to": "check",
+                "label": "each minute"
+              },
+              {
+                "from": "check",
+                "to": "rule",
+                "label": "result"
+              },
+              {
+                "from": "rule",
+                "to": "db"
+              },
+              {
+                "from": "rule",
+                "to": "mail",
+                "label": "open or close"
+              }
+            ]
+          },
+          "decisions": [
+            {
+              "decision": "Open an incident after three failures",
+              "alternatives": [
+                "Write to the owner on the first failure"
+              ],
+              "why": "Single failures were nearly always a network hiccup.",
+              "cost": "A real outage is reported two minutes later.",
+              "source": "you-said"
+            },
+            {
+              "decision": "Keep raw results for one week only",
+              "alternatives": [
+                "Keep every result forever"
+              ],
+              "why": "The daily summary answers every question people had.",
+              "cost": "Older details cannot be looked up.",
+              "source": "you-said"
+            }
+          ]
+        },
+        "memory": {
+          "dataModel": "Results are stored per day. Incidents point at the first and last failed result.",
+          "stateFlow": "A site is up, doubtful or down. Only a rule may change that state.",
+          "source": "you-said"
+        },
+        "metal": {
+          "infra": "It runs as one program next to its database.",
+          "performance": "Checks run side by side with a fixed limit, so a long list does not open too many connections.",
+          "source": "you-said",
+          "hardestBug": {
+            "symptom": "Every site was reported down at once.",
+            "rootCause": "The machine itself had lost its connection.",
+            "fix": "It now opens a known address first, and skips the round if that fails.",
+            "source": "you-said"
+          }
+        },
+        "core": {
+          "outcomes": [
+            {
+              "claim": "Messages per outage",
+              "value": "Two: one when it starts and one when it ends",
+              "source": "you-said"
+            }
+          ],
+          "retrospective": "I would write the incident rule as a plain function from the first day. It became easy to test once it was."
+        },
+        "code": []
+      }
+    },
+    {
+      "slug": "paperboat",
+      "repo": null,
+      "title": "Paperboat",
+      "oneLiner": "Keeps notes the same on a laptop and a phone.",
+      "flagship": true,
+      "pic": "sync",
+      "links": {
+        "live": null,
+        "repo": null
+      },
+      "media": [],
+      "selfReportedStack": [
+        {
+          "name": "TypeScript"
+        },
+        {
+          "name": "SQLite"
+        }
+      ],
+      "caseStudy": {
+        "interface": {
+          "summary": "Paperboat is a notes app that works without a connection. Changes are sent when the device is online again, and both sides end up with the same text.",
+          "audience": "I built it for myself, for trains with no signal."
+        },
+        "logic": {
+          "architecture": {
+            "nodes": [
+              {
+                "id": "phone",
+                "label": "Phone",
+                "layer": 0
+              },
+              {
+                "id": "laptop",
+                "label": "Laptop",
+                "layer": 0
+              },
+              {
+                "id": "sync",
+                "label": "Sync service",
+                "layer": 1
+              },
+              {
+                "id": "db",
+                "label": "Change log",
+                "layer": 2
+              }
+            ],
+            "edges": [
+              {
+                "from": "phone",
+                "to": "sync",
+                "label": "changes"
+              },
+              {
+                "from": "laptop",
+                "to": "sync",
+                "label": "changes"
+              },
+              {
+                "from": "sync",
+                "to": "db",
+                "label": "append"
+              }
+            ]
+          },
+          "decisions": [
+            {
+              "decision": "Send changes, not whole notes",
+              "alternatives": [
+                "Upload the full note each time"
+              ],
+              "why": "Two edits to different lines can both be kept.",
+              "cost": "The log grows, so old entries are folded into one.",
+              "source": "you-said"
+            },
+            {
+              "decision": "Store everything on the device first",
+              "alternatives": [
+                "Load notes from the server"
+              ],
+              "why": "The app opens at once, with or without a signal.",
+              "cost": "The same data lives in more than one place.",
+              "source": "you-said"
+            }
+          ]
+        },
+        "memory": {
+          "dataModel": "Each change has a device, a number and the text it adds or removes.",
+          "stateFlow": "A device asks for every change after the last number it knows.",
+          "source": "you-said"
+        },
+        "metal": {
+          "infra": "The service is one small process. The apps do most of the work.",
+          "performance": "Opening the app reads only the local file.",
+          "source": "you-said",
+          "hardestBug": {
+            "symptom": "A deleted line came back.",
+            "rootCause": "The phone's clock was wrong, so an old change looked new.",
+            "fix": "Order now comes from the numbers in the log. Clocks are ignored.",
+            "source": "you-said"
+          }
+        },
+        "core": {
+          "outcomes": [
+            {
+              "claim": "Works offline",
+              "value": "Reading, writing and search",
+              "source": "you-said"
+            }
+          ],
+          "retrospective": "I would test with two real devices much earlier. The simulator hid the clock problem."
+        },
+        "code": []
+      }
+    }
+  ]
+}

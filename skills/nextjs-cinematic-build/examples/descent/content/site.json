@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Maya Rivers, backend developer",
+    "description": "Maya Rivers builds small systems that keep working when a part of them fails. Sample content.",
+    "locale": "en"
+  },
+  "person": {
+    "name": "Maya Rivers",
+    "role": "Backend developer",
+    "email": "maya@example.com"
+  },
+  "theme": {
+    "id": "descent"
+  },
+  "motion": {
+    "tier": "matched"
+  },
+  "cards": {
+    "style": "bar"
+  },
+  "tokens": {
+    "canvas": "#101A1B",
+    "panel": "#172526",
+    "text": "#E0EAE6",
+    "textSecondary": "#97ABA7",
+    "line": "#294042",
+    "accent": "#58C2B0",
+    "accentAlt": "#E9B872",
+    "scrim": "6,12,13"
+  },
+  "fonts": {
+    "display": {
+      "family": "Bricolage Grotesque",
+      "weights": [
+        600,
+        800
+      ]
+    },
+    "body": {
+      "family": "Hanken Grotesk",
+      "weights": [
+        400,
+        600
+      ]
+    },
+    "mono": {
+      "family": "Martian Mono",
+      "weights": [
+        400
+      ]
+    }
+  },
+  "hero": {
+    "heightVh": 500,
+    "scene": {
+      "seed": 21,
+      "plates": 16,
+      "hazeAt": 0.5,
+      "hazeWidth": 0.09,
+      "decelFrom": 0.72
+    },
+    "bands": [
+      {
+        "id": "b1",
+        "range": [
+          0,
+          0.22
+        ],
+        "lines": [
+          "I build small systems that last."
+        ],
+        "sub": "I'm Maya Rivers, a backend developer in Lisbon.",
+        "entrance": "rise",
+        "align": "left",
+        "ramp": null,
+        "depthLabel": "interface"
+      },
+      {
+        "id": "b2",
+        "range": [
+          0.27,
+          0.5
+        ],
+        "lines": [
+          "Every part fails one day."
+        ],
+        "sub": "So I look underneath before I add to the top.",
+        "entrance": "rise",
+        "align": "right",
+        "ramp": null,
+        "depthLabel": "logic"
+      },
+      {
+        "id": "b3",
+        "range": [
+          0.55,
+          0.78
+        ],
+        "lines": [
+          "The rest keeps working."
+        ],
+        "sub": null,
+        "entrance": "rise",
+        "align": "left",
+        "ramp": null,
+        "depthLabel": "memory"
+      }
+    ],
+    "settle": {
+      "headline": "I build all the way down.",
+      "sub": "Looking for a first backend job.",
+      "cta": {
+        "label": "See the projects",
+        "href": "#work"
+      }
+    },
+    "static": {
+      "headline": "I build small systems that last.",
+      "sub": "I'm Maya Rivers, a backend developer in Lisbon.",
+      "cta": {
+        "label": "See the projects",
+        "href": "#work"
+      }
+    }
+  },
+  "sections": {
+    "core": {
+      "heading": "Hi, I'm Maya.",
+      "body": [
+        "I like the quiet part of software: the queue, the retry, the note that is still there after the train leaves the tunnel."
+      ],
+      "portraitAlt": "Portrait of Maya Rivers"
+    },
+    "work": {
+      "heading": "Three projects",
+      "body": [
+        "Each one has a page on how it is built and why."
+      ]
+    },
+    "experience": {
+      "heading": "Work for other people",
+      "items": [
+        {
+          "org": "Sailing school",
+          "role": "Freelance developer",
+          "period": "Summer 2026",
+          "points": [
+            "Built the booking system the school uses every day.",
+            "Moved its reminder emails into jobs that try again when they fail."
+          ],
+          "source": "you-said"
+        }
+      ]
+    },
+    "skills": {
+      "heading": "What I use, and where",
+      "style": "map",
+      "hub": "Backend",
+      "note": "A project tag means that project uses it.",
+      "source": "you-said",
+      "groups": [
+        {
+          "name": "Languages",
+          "items": [
+            {
+              "name": "TypeScript",
+              "in": [
+                "tidepost",
+                "paperboat"
+              ]
+            },
+            {
+              "name": "Go",
+              "in": [
+                "lampkeeper"
+              ]
+            },
+            {
+              "name": "SQL",
+              "in": [
+                "tidepost",
+                "lampkeeper",
+                "paperboat"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Data",
+          "items": [
+            {
+              "name": "PostgreSQL",
+              "in": [
+                "tidepost",
+                "lampkeeper"
+              ]
+            },
+            {
+              "name": "Redis",
+              "in": [
+                "tidepost"
+              ]
+            },
+            {
+              "name": "SQLite",
+              "in": [
+                "paperboat"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ideas",
+          "items": [
+            {
+              "name": "Queues",
+              "in": [
+                "tidepost"
+              ]
+            },
+            {
+              "name": "Retries",
+              "in": [
+                "tidepost",
+                "lampkeeper"
+              ]
+            },
+            {
+              "name": "Offline sync",
+              "in": [
+                "paperboat"
+              ]
+            },
+            {
+              "name": "Scheduling",
+              "in": [
+                "lampkeeper"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "contact": {
+      "heading": "I'm looking for a first backend job.",
+      "body": [
+        "In Lisbon, or remote."
+      ],
+      "cta": {
+        "label": "Message me on LinkedIn",
+        "href": "https://www.linkedin.com/"
+      },
+      "address": "maya@example.com",
+      "actions": [
+        {
+          "kind": "copy",
+          "label": "Copy email",
+          "value": "maya@example.com",
+          "copiedLabel": "Copied"
+        },
+        {
+          "kind": "link",
+          "label": "Write in Gmail",
+          "href": "https://mail.google.com/mail/?view=cm&to=maya@example.com"
+        },
+        {
+          "kind": "link",
+          "label": "GitHub",
+          "href": "https://github.com/"
+        }
+      ],
+      "success": null
+    }
+  },
+  "footer": {
+    "line": "Built by Maya Rivers with Next.js and WebGL.",
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/"
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://www.linkedin.com/"
+      }
+    ]
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Maya Rivers, backend developer",
+    "description": "Maya Rivers builds small systems that keep working when a part of them fails. Sample content.",
+    "locale": "en"
+  },
+  "person": {
+    "name": "Maya Rivers",
+    "role": "Backend developer",
+    "email": "maya@example.com"
+  },
+  "theme": {
+    "id": "flip-dot",
+    "scope": "page",
+    "backdrop": "none",
+    "traces": false,
+    "readout": null
+  },
+  "motion": {
+    "tier": "matched"
+  },
+  "cards": {
+    "style": "bar"
+  },
+  "tokens": {
+    "canvas": "#10181A",
+    "panel": "#19242A",
+    "text": "#CBD8D6",
+    "textSecondary": "#93A5A4",
+    "line": "#304046",
+    "accent": "#F2B441",
+    "accentAlt": "#E4EFEA",
+    "scrim": "16,24,26"
+  },
+  "tokensLight": {
+    "canvas": "#EDF1EC",
+    "panel": "#DEE6E0",
+    "text": "#1F2E30",
+    "textSecondary": "#4E6163",
+    "line": "#BBC9C5",
+    "accent": "#8A5A00",
+    "accentAlt": "#17282B",
+    "scrim": "237,241,236",
+    "shape": "#BC7A00"
+  },
+  "fonts": {
+    "display": {
+      "family": "Overpass",
+      "weights": [
+        800
+      ]
+    },
+    "body": {
+      "family": "Overpass",
+      "weights": [
+        400,
+        600
+      ]
+    },
+    "mono": {
+      "family": "Overpass Mono",
+      "weights": [
+        400
+      ]
+    }
+  },
+  "wall": {
+    "word": "MAYA",
+    "extra": null
+  },
+  "resume": null,
+  "hero": {
+    "heightVh": 466,
+    "bands": [
+      {
+        "id": "b1",
+        "range": [
+          0,
+          0.29
+        ],
+        "lines": [
+          "I build small systems that last."
+        ],
+        "sub": "I'm Maya Rivers, a backend developer in Lisbon.",
+        "entrance": "rise",
+        "align": "left",
+        "ramp": null,
+        "depthLabel": "whole"
+      },
+      {
+        "id": "b2",
+        "range": [
+          0.33,
+          0.63
+        ],
+        "lines": [
+          "Every part fails one day."
+        ],
+        "sub": "A partner goes offline. A phone loses its signal. A job stops halfway.",
+        "entrance": "rise",
+        "align": "right",
+        "ramp": null,
+        "depthLabel": "broken"
+      }
+    ],
+    "settle": {
+      "headline": "The rest keeps working.",
+      "sub": "I plan for the failure first, then write the feature.",
+      "cta": {
+        "label": "See the projects",
+        "href": "#work"
+      }
+    },
+    "static": {
+      "headline": "I build small systems that last.",
+      "sub": "I'm Maya Rivers, a backend developer in Lisbon.",
+      "cta": {
+        "label": "See the projects",
+        "href": "#work"
+      }
+    }
+  },
+  "sections": {
+    "core": {
+      "heading": "Hi, I'm Maya.",
+      "body": [
+        "I like the quiet part of software: the queue, the retry, the note that is still there after the train leaves the tunnel.",
+        "I'm learning how larger teams run their systems, and I'd like to do that with one."
+      ],
+      "portraitAlt": "Portrait of Maya Rivers, drawn in small discs"
+    },
+    "work": {
+      "heading": "Three projects",
+      "body": [
+        "Point at one and the wall acts out what it does."
+      ]
+    },
+    "experience": {
+      "heading": "Work for other people",
+      "items": [
+        {
+          "org": "Sailing school",
+          "role": "Freelance developer",
+          "period": "Summer 2026",
+          "points": [
+            "Built the booking system the school uses every day.",
+            "Moved its reminder emails into jobs that try again when they fail."
+          ],
+          "source": "you-said",
+          "pic": "load"
+        }
+      ]
+    },
+    "skills": {
+      "heading": "What I use, and where",
+      "note": "Point at a project and it pulls out its own shape.",
+      "source": "you-said",
+      "style": "dial",
+      "groups": [
+        {
+          "name": "Languages",
+          "items": [
+            {
+              "name": "TypeScript",
+              "in": [
+                "tidepost",
+                "paperboat"
+              ]
+            },
+            {
+              "name": "Go",
+              "in": [
+                "lampkeeper"
+              ]
+            },
+            {
+              "name": "SQL",
+              "in": [
+                "tidepost",
+                "lampkeeper",
+                "paperboat"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Data",
+          "items": [
+            {
+              "name": "PostgreSQL",
+              "in": [
+                "tidepost",
+                "lampkeeper"
+              ]
+            },
+            {
+              "name": "Redis",
+              "in": [
+                "tidepost"
+              ]
+            },
+            {
+              "name": "SQLite",
+              "in": [
+                "paperboat"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ideas",
+          "items": [
+            {
+              "name": "Queues",
+              "in": [
+                "tidepost"
+              ]
+            },
+            {
+              "name": "Retries",
+              "in": [
+                "tidepost",
+                "lampkeeper"
+              ]
+            },
+            {
+              "name": "Offline sync",
+              "in": [
+                "paperboat"
+              ]
+            },
+            {
+              "name": "Scheduling",
+              "in": [
+                "lampkeeper"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "why": {
+      "heading": "Why hire me?",
+      "body": [
+        "Two reasons you can check."
+      ],
+      "reasons": [
+        {
+          "figure": "3",
+          "heading": "I wait before I raise the alarm",
+          "body": "Lampkeeper needs 3 failures in a row before it writes to anyone, because single failures were nearly always noise.",
+          "link": {
+            "label": "How Lampkeeper works",
+            "href": "/work/lampkeeper/"
+          }
+        },
+        {
+          "figure": "0",
+          "before": "2",
+          "heading": "I fix the cause",
+          "body": "Tidepost used to deliver some messages 2 times. Each one now carries a key, and 0 repeats get through.",
+          "link": {
+            "label": "How Tidepost works",
+            "href": "/work/tidepost/"
+          }
+        }
+      ],
+      "tools": {
+        "heading": "I work with coding agents",
+        "body": "I use them for the parts I can test, and I read what they write.",
+        "source": "you-said",
+        "items": [
+          {
+            "name": "Agents",
+            "text": "One task at a time, with a test that has to pass."
+          },
+          {
+            "name": "Skills",
+            "text": "Steps I repeat are written down once and reused."
+          }
+        ]
+      }
+    },
+    "contact": {
+      "heading": "I'm looking for a first backend job.",
+      "body": [
+        "In Lisbon, or remote."
+      ],
+      "cta": {
+        "label": "Message me on LinkedIn",
+        "href": "https://www.linkedin.com/"
+      },
+      "address": "maya@example.com",
+      "actions": [
+        {
+          "kind": "copy",
+          "label": "Copy email",
+          "value": "maya@example.com",
+          "copiedLabel": "Copied"
+        },
+        {
+          "kind": "link",
+          "label": "Write in Gmail",
+          "href": "https://mail.google.com/mail/?view=cm&to=maya@example.com"
+        },
+        {
+          "kind": "link",
+          "label": "GitHub",
+          "href": "https://github.com/"
+        }
+      ],
+      "success": null
+    }
+  },
+  "footer": {
+    "line": "Built by Maya Rivers with Next.js and WebGL.",
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/"
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://www.linkedin.com/"
+      }
+    ]
+  }
+}
