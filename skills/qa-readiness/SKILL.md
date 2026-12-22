@@ -47,4 +47,4 @@ Each check also runs alone (`copy-gate.mjs`, `verify-data.mjs`, `check-budgets.m
 
 ## Honesty rules
 
-Report exactly what ran, what passed, what failed and what was skipped, with numbers. Lighthouse numbers are lab numbers from a local server and are the median of 3 runs per mode (`LH_RUNS` to change; single runs varied from 21 to 330 ms TBT on one unchanged build); say so. Never describe a skipped check as passed.
+Report exactly what ran, what passed, what failed and what was skipped, with numbers. If Lighthouse warned that this computer has no GPU, tell the user that phone speed is not proven yet and has to be measured on the published site. Lighthouse numbers are lab numbers from a local server and are the median of 3 runs per mode (`LH_RUNS` to change; single runs varied from 21 to 330 ms TBT on one unchanged build); say so. Never describe a skipped check as passed.

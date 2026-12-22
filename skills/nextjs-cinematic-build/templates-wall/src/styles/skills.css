@@ -19,5 +19,5 @@
   .shapes { grid-template-columns: minmax(0, 1fr); height: auto; gap: 26px; }
   .shapes-side ul { display: flex; flex-wrap: wrap; gap: 0 24px; } .shapes-side button { font-size: 1.35rem; min-height: 44px; } .shapes-side p { margin-top: 12px; }
   .dial { container-type: normal; height: auto; } .dial-pic { position: relative; left: 0; top: 0; translate: none; width: min(100%, 340px); margin-inline: auto; }
-  .dial ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 14px; margin-top: 22px; } .dial li { position: static; translate: none; } .dial li button { min-height: 44px; font-size: 1rem; }
+  .dial ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 14px; margin-top: 22px; } .dial li { position: static; translate: none; } .dial li button { min-height: 44px; min-width: 44px; text-align: left; font-size: 1rem; }
 }

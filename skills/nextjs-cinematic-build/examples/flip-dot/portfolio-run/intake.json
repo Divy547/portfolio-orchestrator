@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "person": {
+    "name": "Maya Rivers",
+    "role": "Backend developer",
+    "roleFamily": "backend",
+    "location": "Lisbon",
+    "lookingFor": "a first backend job"
+  },
+  "links": {
+    "github": "",
+    "linkedin": "https://www.linkedin.com/",
+    "email": "maya@example.com",
+    "website": null
+  },
+  "contact": {
+    "method": "links",
+    "formEndpoint": null
+  },
+  "portrait": {
+    "path": null,
+    "status": "pending"
+  },
+  "flagships": [
+    "tidepost",
+    "lampkeeper",
+    "paperboat"
+  ],
+  "otherProjects": [],
+  "media": [],
+  "heroProvider": "procedural",
+  "budget": {
+    "posture": "procedural"
+  },
+  "brief": {
+    "theme": "flip-dot",
+    "themeNote": "Sample content, not a real person",
+    "mood": "cinematic",
+    "palette": {
+      "source": "recommended",
+      "colors": [],
+      "note": ""
+    },
+    "speed": "medium",
+    "textSide": "alternate",
+    "cards": "bar",
+    "stack": "dial",
+    "references": [],
+    "avoid": []
+  },
+  "motion": {
+    "tier": "matched"
+  },
+  "proof": {
+    "kind": "none",
+    "project": null
+  },
+  "facts": [
+    {
+      "text": "Built the booking system of a sailing school",
+      "source": "you-said"
+    }
+  ]
+}

@@ -56,7 +56,7 @@ if (argv.includes('--sample')) {
   if (fs.existsSync(path.join(root, 'content', 'site.json'))) sample = 'skipped: this project has content already';
   else {
     for (const dir of ['shared', theme]) for (const rel of list(path.join(SKILL, 'examples', dir))) {
-      const dst = path.join(root, rel);
+      const dst = path.join(root, rel.replace(/^portfolio-run(?=[\\/])/, '.portfolio')); // stored without the dot: git and installers skip dot folders
       if (fs.existsSync(dst)) continue;
       fs.mkdirSync(path.dirname(dst), { recursive: true });
       fs.copyFileSync(path.join(SKILL, 'examples', dir, rel), dst);
