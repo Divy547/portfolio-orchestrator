@@ -49,8 +49,17 @@ jobs:
           node scripts/capture-hero.mjs --root $SITE
           node $SKILLS/cinematic-assets/scripts/media.mjs hero-still --root $SITE --poster .portfolio/raw/hero-capture/poster-1920.png --ending .portfolio/raw/hero-capture/ending-1920.png --mode procedural
           node $SKILLS/cinematic-assets/scripts/media.mjs manifest --root $SITE --hero-mode procedural
-      - run: npm run build
+      - name: Build
         working-directory: /tmp/site
+        shell: bash
+        run: |
+          # Google Fonts now and then answers in a way next/font cannot read. Only that failure is tried again.
+          for try in 1 2 3; do
+            if npm run build 2>&1 | tee build.log; then exit 0; fi
+            grep -qE 'next/font|Google Fonts' build.log || exit 1
+            echo "::warning::Font download failed (try $try)"; sleep 20
+          done
+          exit 1
       - run: node $SKILLS/portfolio-orchestrator/scripts/validate-contracts.mjs --root $SITE --stage all
       - run: node $SKILLS/qa-readiness/scripts/qa-static.mjs --root $SITE
       - run: node $SKILLS/qa-readiness/scripts/qa-browser.mjs --root $SITE --playwright-only # Lighthouse needs a GPU to score a WebGL page fairly
