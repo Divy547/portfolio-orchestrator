@@ -17,3 +17,7 @@
 | An external clip fails the watermark check | The tool added a visible mark on this plan | Reject it; never crop, blur or mask. `runstate.mjs provider procedural` and continue, or the user picks another source |
 | `runstate.mjs next` shows a step as running after switching provider | The step was mid-flight | `provider` skips it automatically; if it is still shown, `runstate.mjs verify`. A paid step that was mid-flight still has an unresolved ledger intent: resolve it first (`ledger.mjs unresolved`) |
 | `hero-capture` fails | No WebGL in the browser, build error, or missing content | Read its message; fix the cause or fall back to the css hero (`media.mjs manifest --hero-mode css`); do not block the run |
+| The page on Vercel shows 404 or only the files of `public/` | The project was created with the framework preset "Other" | Keep the scaffolded `vercel.json` (`"framework": "nextjs"`) and deploy again. Other hosts: publish the `out/` folder |
+| Phone Lighthouse is about 70 on this machine, with a high blocking time | No GPU, so the browser draws WebGL on the processor | Compare with a run where the wall or scene is off. If that is above 90, judge the deployed site instead, and say so in the report |
+| The preview or a test shows another website | An older server still holds the port | Use a free port. `qa-browser.mjs` picks one by itself |
+| `scaffold.mjs` exits 1 with `kept` | Those files were edited before | Compare them. `--force` replaces them and keeps each old copy as `.bak` |

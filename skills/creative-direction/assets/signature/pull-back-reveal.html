@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull-back reveal</title>
+<link rel="icon" href="data:,">
+<style>
+/* shared colours, type and easing, so that this file works on its own */
+/* Design Studio starter tokens. Structure to keep, values to replace.
+   The neutral grey and ink accent are placeholders: take real ones from the project's direction. */
+:root {
+  color-scheme: light dark;
+
+  /* Colour: one neutral ramp, one accent, three meanings */
+  --bg: light-dark(oklch(0.985 0 0), oklch(0.17 0 0));
+  --surface: light-dark(oklch(1 0 0), oklch(0.21 0 0));
+  --surface-raised: light-dark(oklch(0.955 0 0), oklch(0.26 0 0));
+  --line: light-dark(oklch(0.2 0 0 / 0.12), oklch(1 0 0 / 0.13));
+  --line-strong: light-dark(oklch(0.55 0 0), oklch(0.62 0 0)); /* form borders, 3:1 */
+  --text: light-dark(oklch(0.2 0 0), oklch(0.94 0 0));
+  --text-2: light-dark(oklch(0.44 0 0), oklch(0.76 0 0));
+  --accent: light-dark(oklch(0.27 0 0), oklch(0.93 0 0));
+  --on-accent: light-dark(oklch(0.99 0 0), oklch(0.18 0 0));
+  --good: light-dark(oklch(0.48 0.12 150), oklch(0.78 0.14 150));
+  --bad: light-dark(oklch(0.5 0.18 27), oklch(0.76 0.13 25));
+  --focus: light-dark(oklch(0.5 0.17 255), oklch(0.78 0.12 250));
+
+  /* Type: choose the families for the project. Body stays at 16px or more. */
+  --font-body: system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --t-sm: 0.875rem;
+  --t-body: 1rem;
+  --t-lg: 1.25rem;
+  --t-xl: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  --t-2xl: clamp(2rem, 1.6rem + 1.9vw, 3.25rem);
+  --t-hero: clamp(2.5rem, 1.6rem + 4.4vw, 5.5rem);
+  --measure: 64ch;
+
+  /* Space: 4px base. Small inside groups, large between them. */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem;
+  --s-6: 1.5rem;  --s-8: 2rem;   --s-12: 3rem;   --s-16: 4rem;
+  --section: clamp(4rem, 3rem + 5vw, 8rem);
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+  --page: 76rem;
+
+  /* Radius grows with the object. Nested: inner = outer - padding. */
+  --r-sm: 0.25rem; --r-md: 0.5rem; --r-lg: 0.875rem;
+
+  /* Depth: floating things only */
+  --shadow-float: 0 1px 2px oklch(0 0 0 / 0.08), 0 12px 32px oklch(0 0 0 / 0.14);
+}
+
+/* Force a theme with <html data-theme="light|dark"> */
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+  body {
+    margin: 0; overflow-x: clip; background: var(--bg); color: var(--text);
+    font: 400 var(--t-body)/1.55 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; font-family: var(--font-display); line-height: 1.1; text-wrap: balance; overflow-wrap: break-word; }
+  p { margin: 0; max-width: var(--measure); text-wrap: pretty; }
+  img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, a, [role="button"] { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  [id] { scroll-margin-top: 5rem; }
+}
+/* Design Studio motion. The rules behind it are in references/motion.md. */
+:root {
+  --d-press: 120ms; --d-pop: 180ms; --d-panel: 280ms; --d-scene: 450ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-settle: linear(0, 0.36 14%, 0.79 30%, 1.01 46%, 1.03 56%, 1.01 72%, 1); /* 3% follow-through */
+}
+
+/* Press: at once, everywhere */
+.press { transition: transform var(--d-press) var(--ease-out), background-color var(--d-press) var(--ease-out); }
+.press:active { transform: scale(0.97); }
+
+/* Popover: grows from its trigger. Set --origin to the trigger's side. Reverses midway. */
+.pop {
+  transform-origin: var(--origin, top left);
+  opacity: 0; transform: scale(0.96);
+  transition: opacity var(--d-pop) var(--ease-out), transform var(--d-pop) var(--ease-out),
+    overlay var(--d-pop) allow-discrete, display var(--d-pop) allow-discrete;
+}
+.pop:popover-open { opacity: 1; transform: none; }
+@starting-style { .pop:popover-open { opacity: 0; transform: scale(0.96); } }
+
+/* Dialog: stays centred */
+.panel {
+  opacity: 0; transform: translateY(12px) scale(0.98);
+  transition: opacity var(--d-panel) var(--ease-out), transform var(--d-panel) var(--ease-settle),
+    overlay var(--d-panel) allow-discrete, display var(--d-panel) allow-discrete;
+}
+.panel[open] { opacity: 1; transform: none; }
+.panel::backdrop { background: oklch(0 0 0 / 0.45); }
+@starting-style { .panel[open] { opacity: 0; transform: translateY(12px) scale(0.98); } }
+
+/* First load only, six items at most */
+@media (prefers-reduced-motion: no-preference) {
+  .stagger > * { animation: arrive var(--d-scene) var(--ease-out) both; }
+  .stagger > :nth-child(2) { animation-delay: 45ms; }
+  .stagger > :nth-child(3) { animation-delay: 90ms; }
+  .stagger > :nth-child(4) { animation-delay: 135ms; }
+  .stagger > :nth-child(5) { animation-delay: 180ms; }
+  .stagger > :nth-child(n + 6) { animation-delay: 225ms; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press:active, .pop, .panel { transform: none; }
+  .pop, .panel { transition-duration: 100ms; }
+}
+</style>
+<style>
+/* Opens tight on one lit window, then pulls back to the whole street. CSS only.
+   --fx and --fy are the focal point; --zoom is how close it starts.
+   The base styles are the finished still. Motion is added only where it is supported. */
+@property --z { syntax: "<number>"; inherits: false; initial-value: 1; }
+.intro, .after { padding: var(--section) var(--gutter); } h1 { font-size: var(--t-hero); max-width: 14ch; } h2 { font-size: var(--t-2xl); max-width: 22ch; }
+.pull { --fx: 56.9%; --fy: 47.5%; --zoom: 9; }
+.pull .view { overflow: clip; background: oklch(0.24 0.04 265); }
+.pull svg { width: 100%; height: 100%; }
+/* The zoom runs through a registered property on a group inside the SVG, so it is redrawn at each size and the close-up stays sharp.
+   With a photo, use a file several times larger than the screen instead. */
+.pull .scene { transform-box: view-box; transform-origin: var(--fx) var(--fy); transform: scale(var(--z)); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pull { height: 260vh; view-timeline: --pull block; }
+    .pull .view { position: sticky; top: 0; height: 100vh; height: 100svh; }
+    .pull .scene { animation: pull-back linear both; animation-timeline: --pull; animation-range: contain 5% contain 85%; }
+    @keyframes pull-back { from { --z: var(--zoom); } to { --z: 1; } }
+  }
+}
+</style>
+</head>
+<body>
+<section class="intro"><h1>One window is still lit</h1></section>
+<section class="pull"><div class="view">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A dark street of houses at night with a single lit window"><g class="scene">
+    <rect width="1600" height="1000" fill="oklch(0.24 0.04 265)"/><circle cx="1290" cy="170" r="52" fill="oklch(0.9 0.03 95)"/>
+    <g fill="oklch(0.33 0.035 265)"><path d="M0 420 150 300 300 420V1000H0z"/><path d="M620 380h200v620H620z"/><path d="M1090 430 1240 310 1390 430V1000H1090z"/></g>
+    <g fill="oklch(0.39 0.035 262)"><path d="M300 340h320v660H300z"/><path d="M820 350 955 240 1090 350V1000H820z"/><path d="M1390 360h210v640h-210z"/></g>
+    <g fill="oklch(0.28 0.035 265)"><path d="M60 480h60v80H60zM180 480h60v80h-60zM60 640h60v80H60zM180 640h60v80h-60zM350 410h60v80h-60zM510 410h60v80h-60zM350 580h60v80h-60zM510 580h60v80h-60zM690 460h60v80h-60zM690 620h60v80h-60zM980 435h60v80h-60zM880 600h60v80h-60zM980 600h60v80h-60zM1150 490h60v80h-60zM1270 490h60v80h-60zM1150 650h60v80h-60zM1270 650h60v80h-60zM1465 440h60v80h-60zM1465 610h60v80h-60z"/></g>
+    <rect x="880" y="435" width="60" height="80" fill="oklch(0.86 0.13 85)"/><path d="M910 435v80M880 475h60" stroke="oklch(0.5 0.08 70)" stroke-width="3"/><path d="M892 515c0-22 24-22 24 0z" fill="oklch(0.35 0.05 60)"/><circle cx="904" cy="494" r="7" fill="oklch(0.35 0.05 60)"/>
+    <rect y="900" width="1600" height="100" fill="oklch(0.2 0.03 265)"/>
+  </g></svg>
+</div></section>
+<section class="after"><h2>Everyone else on the street has gone to bed</h2></section>
+</body>
+</html>

@@ -1,13 +1,13 @@
 ---
 name: nextjs-cinematic-build
-description: Phase skill of portfolio-orchestrator. Scaffolds and wires the portfolio as a Next.js 15 App Router static export from proven templates - the procedural WebGL scene (the ready-made STRATA hero or a custom theme; Three.js and React Three Fiber, scroll-driven, tiered for mobile, with static and reduced-motion fallbacks), the optional video-scrub hero, core-sample strata from verified GitHub data, the real-portrait section, case-study pages with build-time diagrams and code, and the whole-site motion system. Use when the orchestrator reaches build-scaffold, github-snapshot, hero-capture or build-wire, or when the user asks to change the portfolio's code, layout, hero or interactions.
+description: Phase skill of portfolio-orchestrator. Scaffolds and wires the portfolio as a Next.js 15 App Router static export from proven templates - the WebGL scene (the ready-made STRATA hero, the ready-made flip-dot wall or a custom theme; scroll-driven, light on phones, with static and reduced-motion fallbacks), the optional video-scrub hero, core-sample strata from verified GitHub data, the real-portrait section, case-study pages with build-time diagrams and code, and the whole-site motion system. Use when the orchestrator reaches build-scaffold, github-snapshot, hero-capture or build-wire, or when the user asks to change the portfolio's code, layout, hero or interactions.
 ---
 
 # Next.js Cinematic Build
 
-You are the engineer who comes in after the creative package and designs the whole page around it. The templates in `templates/` are proven code; copy them, then adapt the layout. Do not rewrite the engine from memory.
+You are the engineer who comes in after the creative package and designs the whole page around it. The templates are proven code: `templates/` is the base and the STRATA theme, `templates-wall/` is laid over it for the flip-dot wall. Copy them with `scripts/scaffold.mjs`, then adapt the layout. Do not rewrite the engine from memory.
 
-**Read first:** `references/procedural-scene.md` (the default hero: how it works, how to tune it, its limits), `references/scroll-engine.md` (the shared engine and the video hero) and `references/motion-and-proof.md` (the whole-site motion tiers, the role proof and the look previews). For a theme other than STRATA also `references/custom-scene.md`. Outside design sources and components: `../portfolio-orchestrator/references/design-sources.md`. Copy rules live in `../qa-readiness/references/copy-rules.md`; design rules in `../creative-direction/references/design-direction.md`.
+**Read first:** `references/procedural-scene.md` (the default hero: how it works, how to tune it, its limits), `references/scroll-engine.md` (the shared engine and the video hero) and `references/motion-and-proof.md` (the whole-site motion tiers, the role proof and the look previews). For the flip-dot wall read `references/flip-dot-wall.md` instead of the first and third. For a new scene also `references/custom-scene.md`. Design references: `../portfolio-orchestrator/references/design-sources.md`. Copy rules live in `../qa-readiness/references/copy-rules.md`; design rules in `../creative-direction/references/design-direction.md`.
 
 **Inputs:** `content/site.json`, `content/projects.json`, `.portfolio/asset-manifest.json`, `data/github.snapshot.json`, `.portfolio/design-package.md`.
 
@@ -16,19 +16,20 @@ You are the engineer who comes in after the creative package and designs the who
 - Next.js 15 App Router, TypeScript strict, `output: 'export'`, `trailingSlash: true`, `images.unoptimized: true`. The result is `out/`, deployable to any static host by hand.
 - No server features: no server actions, route handlers, middleware, ISR, or `next/image` optimisation. Contact is mailto, a form service endpoint (plain `<form action>`), or links.
 - **The hero** is one of four modes, chosen by `heroMode` in the asset manifest: `procedural` (default; `ProceduralHero` plus the lazy `hero/HeroScene`), `video` (`ScrubHero`), `still`, `css`. All share the caption bands, the legibility layers and the static fallback.
+- The flip-dot wall is one plain WebGL canvas behind the page and has no 3D dependency. The rest of this list is about STRATA.
 - Client islands: `ProceduralHero` or `ScrubHero`, `CoreSample`, `MotionRuntime`, `DepthReadout`, and `EventPipeline` when the role proof is the event pipeline. Everything else is server-rendered HTML. The WebGL scene is a dynamic import (`next/dynamic`, `ssr: false`) requested after first paint, so it is not in the initial JS.
 - Dependencies: Three.js and React Three Fiber (exact versions pinned in `templates/package.json`) are the only heavy ones. No GSAP, Lenis, framer-motion or Mermaid: they cost budget and smooth-scroll libraries fight the scroll lerp.
 - Fonts via `next/font/google` (self-hosted at build; the first build needs network, or switch to `next/font/local`). Metadata API with `metadataBase` from `NEXT_PUBLIC_SITE_URL`; `sitemap.ts` and `robots.ts` are `force-static`; JSON-LD Person on the home page; Open Graph image = the hero ending frame. Images through `components/Picture.tsx`.
 
 ## build-scaffold
 
-1. Copy everything in `templates/` into `$SITE` (keep paths; never overwrite `content/`, `data/` or `.portfolio/`). Include `.env.example`.
+1. `node scripts/scaffold.mjs --root $SITE --theme <descent|flip-dot>` (from this skill's folder; a custom scene starts from `descent`). It never touches `content/`, `data/`, `public/` or `.portfolio/`, and never replaces a file that was edited unless you pass `--force`, which keeps a `.bak`. `--sample` adds a fictional person's content, only for trying a theme in an empty folder.
 2. `npm install` (pins exact versions, writes the lockfile). In the background `npx playwright install chromium` (QA and `hero-capture` need a browser).
-3. With no manifest yet the loaders fall back to `css` mode, so the app already builds. Run `npm run typecheck && npm run lint && npm run build` to prove the scaffold, then write the marker `.portfolio/scaffold.json` (`{ "template": "procedural-1", "at": "<ISO time>" }`) and `runstate.mjs done build-scaffold`. (The marker keeps later tuning of the source files from marking this step stale.)
+3. With no manifest yet the loaders fall back to `css` mode, so the app already builds. Run `npm run typecheck && npm run lint && npm run build` to prove the scaffold, then write the marker `.portfolio/scaffold.json` (`{ "template": "<theme id>-2", "at": "<ISO time>" }`) and `runstate.mjs done build-scaffold`. (The marker keeps later tuning of the source files from marking this step stale.)
 
 ## Motion tier and role proof (build-wire)
 
-Read `motion.tier` and `proof` from `content/site.json` (the creative step set them from the user's answers). Read `theme` too: any id other than `descent` turns off the contour backdrop, margin traces, depth readout and numbered layer labels, and needs its own scene (`references/custom-scene.md`). The templates already honour them: `html[data-motion]`, `motion.css`, `TraceMargins`, `EventPipeline`. In build-wire, check the proof section sits directly after the hero, the nav links to it, and the page under `matched` or `bold` still reads as one family with the hero. A proof other than `event-pipeline` needs a new component (see `references/motion-and-proof.md`). Never change a viewer-facing string in TSX: strings come from `site.json`.
+Read `motion.tier` and `proof` from `content/site.json` (the creative step set them from the user's answers). Read `theme` too: `flip-dot` brings its own page and motion, so skip the STRATA vocabulary below. Any id other than `descent` turns off the contour backdrop, margin traces, depth readout and numbered layer labels, and needs its own scene (`references/custom-scene.md`). The templates already honour them: `html[data-motion]`, `motion.css`, `TraceMargins`, `EventPipeline`. In build-wire, check the proof section sits directly after the hero, the nav links to it, and the page under `matched` or `bold` still reads as one family with the hero. A proof other than `event-pipeline` needs a new component (see `references/motion-and-proof.md`). Never change a viewer-facing string in TSX: strings come from `site.json`.
 
 ## github-snapshot
 
@@ -61,7 +62,8 @@ Read `motion.tier` and `proof` from `content/site.json` (the creative step set t
 - No em dashes in viewer-facing copy.
 - Every moving rule is inside `@media (prefers-reduced-motion: no-preference)` and scoped to `html[data-motion]`; reduced motion shows the finished page.
 - The role proof never calls a real server and always carries its simulation disclaimer.
-- Font preloads compete with the render-blocking CSS under Lighthouse's slow-network simulation (mobile LCP went from about 2.6 s to 0.76 s with `preload: false` on the display and body faces; `display: swap` and next/font's size-adjusted fallback keep CLS at 0).
+- **Fonts: measure, then choose.** One variable file for all text: preload it (the headline moved when it arrived late, CLS 0.059, and 0 with preload). Several families: font preloads compete with the render-blocking CSS under Lighthouse's slow-network simulation (mobile LCP went from about 2.6 s to 0.76 s with `preload: false` on the display and body faces). Check CLS after either choice.
+- Text links have a hover colour. A link on a filled shape needs its own, or the label disappears into the shape.
 
 ## When something breaks
 

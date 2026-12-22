@@ -1,6 +1,6 @@
 # Design Direction
 
-STRATA is the ready-made theme. If the user picked another one, use only **The design bar**, **The stack section** and **The role proof** from this file, and take the rest from `theme-options.md`.
+This file is about STRATA, one of the two ready themes. The flip-dot wall has its own guide (`../../nextjs-cinematic-build/references/flip-dot-wall.md`). If the user picked any other theme than STRATA, use only **The design bar**, **The stack section** and **The role proof** from this file, and take the rest from `theme-options.md`.
 
 ## The ready-made theme: STRATA, "built all the way down"
 
@@ -48,7 +48,7 @@ scrim 5,6,12
 - One signature element gets the boldness budget; everything else stays quiet.
 - No two adjacent sections share a layout skeleton.
 - Banned as default reaches: cream + serif + terracotta; near-black + acid green; near-black + warm amber + high-contrast serif; hairline-border brutalism; Inter or Roboto as display. Allowed only when they genuinely are the subject's world, said out loud.
-- The house rules in `$STUDIO/SKILL.md` apply (`../../portfolio-orchestrator/references/design-sources.md`): no default purple, neon or glow, no labels above headings that add nothing, no numbering without a sequence.
+- The house rules in `house-rules.md` apply: no default purple, neon or glow, no labels above headings that add nothing, no numbering without a sequence.
 - The page has one theme from the opening to the footer. A strong hero followed by plain, unrelated sections is a failure.
 - The accent appears in rare doses: CTA, focus states, one or two moments of emphasis.
 - The canvas is never pure `#000` or `#fff`.
@@ -78,6 +78,7 @@ Plain text in rows reads like a résumé pasted onto a page. The skill offers a 
 | Style | Status | What it is | Verdict |
 |---|---|---|---|
 | `map` | **Built, recommended** | An interactive architecture map: the role at the centre, one node per skill group around it, connections drawn like the hero's traces. Hover, focus or tap a node to read its technologies in a panel. Technologies carry a project tag **only where that repo's code shows them**. | Best fit for backend and systems roles: it shows relationships, reuses the hero's vocabulary, costs almost nothing (SVG and CSS, a few lines of JS) and degrades to a button grid on phones and a full list without JS. |
+| `dial` | Built, flip-dot theme only | Skills stand round a dial and every project pulls out its own shape. Each name is a real button; it plays by itself until someone takes over. | The best one on the wall. Needs tags on most skills, or the shapes say nothing. |
 | `rows` | Built | Plain grouped text in rows with chips. | Safe, quiet, fastest. Pick it when the person wants the page minimal. |
 | capability cards | Not built | Large editorial cards per group with expandable details. | Good for roles with less structure to show. Risk: it repeats the project cards' skeleton right above it. Build as a new component if asked. |
 | 3D floating ecosystem | Not built | A second WebGL scene of floating objects, parallax, mouse interaction. | Highest cost and lowest clarity: a second GL scene competes with the hero for the frame and battery budget, hurts Lighthouse and phones, and says little about what the person knows. Offer only as `custom-scene` work, with those costs stated. |

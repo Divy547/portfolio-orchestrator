@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X-ray cursor</title>
+<link rel="icon" href="data:,">
+<style>
+/* shared colours, type and easing, so that this file works on its own */
+/* Design Studio starter tokens. Structure to keep, values to replace.
+   The neutral grey and ink accent are placeholders: take real ones from the project's direction. */
+:root {
+  color-scheme: light dark;
+
+  /* Colour: one neutral ramp, one accent, three meanings */
+  --bg: light-dark(oklch(0.985 0 0), oklch(0.17 0 0));
+  --surface: light-dark(oklch(1 0 0), oklch(0.21 0 0));
+  --surface-raised: light-dark(oklch(0.955 0 0), oklch(0.26 0 0));
+  --line: light-dark(oklch(0.2 0 0 / 0.12), oklch(1 0 0 / 0.13));
+  --line-strong: light-dark(oklch(0.55 0 0), oklch(0.62 0 0)); /* form borders, 3:1 */
+  --text: light-dark(oklch(0.2 0 0), oklch(0.94 0 0));
+  --text-2: light-dark(oklch(0.44 0 0), oklch(0.76 0 0));
+  --accent: light-dark(oklch(0.27 0 0), oklch(0.93 0 0));
+  --on-accent: light-dark(oklch(0.99 0 0), oklch(0.18 0 0));
+  --good: light-dark(oklch(0.48 0.12 150), oklch(0.78 0.14 150));
+  --bad: light-dark(oklch(0.5 0.18 27), oklch(0.76 0.13 25));
+  --focus: light-dark(oklch(0.5 0.17 255), oklch(0.78 0.12 250));
+
+  /* Type: choose the families for the project. Body stays at 16px or more. */
+  --font-body: system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --t-sm: 0.875rem;
+  --t-body: 1rem;
+  --t-lg: 1.25rem;
+  --t-xl: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  --t-2xl: clamp(2rem, 1.6rem + 1.9vw, 3.25rem);
+  --t-hero: clamp(2.5rem, 1.6rem + 4.4vw, 5.5rem);
+  --measure: 64ch;
+
+  /* Space: 4px base. Small inside groups, large between them. */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem;
+  --s-6: 1.5rem;  --s-8: 2rem;   --s-12: 3rem;   --s-16: 4rem;
+  --section: clamp(4rem, 3rem + 5vw, 8rem);
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+  --page: 76rem;
+
+  /* Radius grows with the object. Nested: inner = outer - padding. */
+  --r-sm: 0.25rem; --r-md: 0.5rem; --r-lg: 0.875rem;
+
+  /* Depth: floating things only */
+  --shadow-float: 0 1px 2px oklch(0 0 0 / 0.08), 0 12px 32px oklch(0 0 0 / 0.14);
+}
+
+/* Force a theme with <html data-theme="light|dark"> */
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+  body {
+    margin: 0; overflow-x: clip; background: var(--bg); color: var(--text);
+    font: 400 var(--t-body)/1.55 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; font-family: var(--font-display); line-height: 1.1; text-wrap: balance; overflow-wrap: break-word; }
+  p { margin: 0; max-width: var(--measure); text-wrap: pretty; }
+  img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, a, [role="button"] { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  [id] { scroll-margin-top: 5rem; }
+}
+/* Design Studio motion. The rules behind it are in references/motion.md. */
+:root {
+  --d-press: 120ms; --d-pop: 180ms; --d-panel: 280ms; --d-scene: 450ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-settle: linear(0, 0.36 14%, 0.79 30%, 1.01 46%, 1.03 56%, 1.01 72%, 1); /* 3% follow-through */
+}
+
+/* Press: at once, everywhere */
+.press { transition: transform var(--d-press) var(--ease-out), background-color var(--d-press) var(--ease-out); }
+.press:active { transform: scale(0.97); }
+
+/* Popover: grows from its trigger. Set --origin to the trigger's side. Reverses midway. */
+.pop {
+  transform-origin: var(--origin, top left);
+  opacity: 0; transform: scale(0.96);
+  transition: opacity var(--d-pop) var(--ease-out), transform var(--d-pop) var(--ease-out),
+    overlay var(--d-pop) allow-discrete, display var(--d-pop) allow-discrete;
+}
+.pop:popover-open { opacity: 1; transform: none; }
+@starting-style { .pop:popover-open { opacity: 0; transform: scale(0.96); } }
+
+/* Dialog: stays centred */
+.panel {
+  opacity: 0; transform: translateY(12px) scale(0.98);
+  transition: opacity var(--d-panel) var(--ease-out), transform var(--d-panel) var(--ease-settle),
+    overlay var(--d-panel) allow-discrete, display var(--d-panel) allow-discrete;
+}
+.panel[open] { opacity: 1; transform: none; }
+.panel::backdrop { background: oklch(0 0 0 / 0.45); }
+@starting-style { .panel[open] { opacity: 0; transform: translateY(12px) scale(0.98); } }
+
+/* First load only, six items at most */
+@media (prefers-reduced-motion: no-preference) {
+  .stagger > * { animation: arrive var(--d-scene) var(--ease-out) both; }
+  .stagger > :nth-child(2) { animation-delay: 45ms; }
+  .stagger > :nth-child(3) { animation-delay: 90ms; }
+  .stagger > :nth-child(4) { animation-delay: 135ms; }
+  .stagger > :nth-child(5) { animation-delay: 180ms; }
+  .stagger > :nth-child(n + 6) { animation-delay: 225ms; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press:active, .pop, .panel { transform: none; }
+  .pop, .panel { transition-duration: 100ms; }
+}
+</style>
+<style>
+/* Swap both SVGs for two images of the same size that line up exactly. */
+main { max-width: 60rem; margin: auto; padding: var(--s-8) var(--gutter); display: grid; gap: var(--s-6); }
+h1 { font-size: var(--t-2xl); }
+.xray { --x: 50%; --y: 50%; --r: 0px; position: relative; border-radius: var(--r-lg); overflow: clip; background: var(--surface-raised); touch-action: pan-y; cursor: crosshair; }
+.xray svg { width: 100%; }
+.xray .inside { position: absolute; inset: 0; background: oklch(0.22 0.03 230); clip-path: circle(var(--r) at var(--x) var(--y)); transition: clip-path 200ms var(--ease-out); }
+.xray.tracking .inside { transition: none; }
+.xray.all .inside { --r: 150%; }
+.btn { justify-self: start; min-height: 2.75rem; padding: 0 var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r-md); background: none; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .xray .inside { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Move across the radio to see inside</h1>
+  <div class="xray" id="xray">
+    <svg viewBox="0 0 800 450" role="img" aria-label="A portable radio, seen from the front">
+      <rect x="130" y="90" width="540" height="280" rx="28" fill="oklch(0.62 0.11 45)"/><circle cx="285" cy="230" r="98" fill="oklch(0.4 0.07 45)"/><circle cx="285" cy="230" r="80" fill="oklch(0.5 0.08 45)"/>
+      <rect x="430" y="140" width="190" height="62" rx="8" fill="oklch(0.9 0.04 90)"/><path d="M520 146v50" stroke="oklch(0.45 0.15 30)" stroke-width="4"/><circle cx="465" cy="285" r="32" fill="oklch(0.3 0.03 45)"/><circle cx="585" cy="285" r="32" fill="oklch(0.3 0.03 45)"/>
+    </svg>
+    <div class="inside"><svg viewBox="0 0 800 450" aria-hidden="true" fill="none" stroke="oklch(0.88 0.06 210)" stroke-width="3">
+      <rect x="130" y="90" width="540" height="280" rx="28"/><circle cx="285" cy="230" r="98"/><circle cx="285" cy="230" r="46"/><circle cx="285" cy="230" r="18"/><path d="M300 215 380 150H430M300 245 380 320H440"/>
+      <rect x="430" y="140" width="190" height="62" rx="8"/><path d="M450 170h20m10 0h20m10 0h20m10 0h20"/><rect x="430" y="240" width="190" height="95"/><circle cx="465" cy="285" r="32"/><circle cx="585" cy="285" r="32"/><path d="M497 285h56M525 240v-38"/>
+    </svg></div>
+  </div>
+  <button class="btn press" id="toggle" aria-pressed="false">Show the whole inside</button>
+</main>
+<script>
+const el = document.querySelector("#xray"), toggle = document.querySelector("#toggle");
+let box;
+const move = (e) => {
+  el.style.setProperty("--x", `${e.clientX - box.left}px`);
+  el.style.setProperty("--y", `${e.clientY - box.top}px`);
+};
+const show = (e) => {
+  box = el.getBoundingClientRect(); move(e);
+  el.style.setProperty("--r", `${Math.max(70, box.width * 0.14)}px`);
+  setTimeout(() => el.classList.add("tracking"), 200);
+};
+const hide = () => { el.classList.remove("tracking"); el.style.setProperty("--r", "0px"); };
+el.addEventListener("pointerenter", show);
+el.addEventListener("pointerdown", show);
+el.addEventListener("pointermove", (e) => { box = el.getBoundingClientRect(); move(e); });
+el.addEventListener("pointerleave", hide);
+el.addEventListener("pointercancel", hide);
+toggle.onclick = () => {
+  const on = el.classList.toggle("all");
+  toggle.setAttribute("aria-pressed", String(on));
+};
+</script>
+</body>
+</html>

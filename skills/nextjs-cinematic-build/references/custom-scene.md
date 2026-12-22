@@ -1,6 +1,6 @@
 # Building a custom scene
 
-For `theme.id` other than `descent`. The idea, colours and stops come from the design package; `../../creative-direction/references/theme-options.md` explains how they were chosen. Everything in `procedural-scene.md` about render policy, tiers, the performance guard and gates applies to every scene. Only the picture changes.
+For a `theme.id` other than `descent` and `flip-dot`. The idea, colours and stops come from the design package; `../../creative-direction/references/theme-options.md` explains how they were chosen. Everything in `procedural-scene.md` about render policy, tiers, the performance guard and gates applies to every scene. Only the picture changes.
 
 ## What stays the same for every scene
 
@@ -32,7 +32,7 @@ A backdrop component replaces `ProceduralHero`, and a transparent hero carries t
 6. **Static image.** With reduced motion, no WebGL, Save-Data or a slow device, show the captured frame behind the whole page, and switch the hero to its static copy as well.
 7. **Capture.** Point `src/capture/CaptureClient.tsx` at the new scene and map `?p=0..1` to its full range.
 
-If `~/Projects/portFolio-v2` exists on this machine, it is a finished example that passed QA: `src/components/JourneyBackdrop.tsx`, `JourneyHero.tsx`, `journey/` and `src/styles/journey.css`. Learn the wiring from it. Do not reuse its picture for a new theme.
+Two finished examples passed QA. The flip-dot wall is in `templates-wall/`: `src/components/wall/Wall.tsx` shows the mounting, fallbacks and pause button of a page-wide canvas, and `WallHero.tsx` the transparent hero over it. https://divy547-v2.vercel.app follows one request through a system as you scroll. Learn the wiring; do not reuse the picture for a new theme.
 
 ## The rest of the page
 

@@ -17,7 +17,7 @@ Plus 1 to 3 real code excerpts (`code[]`): a file path, a full commit SHA, a lin
 ## Drafting procedure
 
 1. **Read before asking.** For each flagship repo: README, top-level layout, dependency manifests, the 30 most recent commits and any with "fix", "perf", "migrate", "refactor" in the message, CI config, and the files that look central. Draft every field you can support from the repo and tag it `source: "repo"`.
-2. **Interview only for the gaps.** One batch per flagship, at most 4 questions, clickable where possible. Ask what code cannot show: the alternatives they rejected and why, the hardest bug in their own words, real numbers they measured (and how), who used it. Answers are tagged `source: "you-said"`.
+2. **Interview only for the gaps.** One batch per flagship, at most 4 questions, with ready answers to pick from where possible. Ask what code cannot show: the alternatives they rejected and why, the hardest bug in their own words, real numbers they measured (and how), who used it. Answers are tagged `source: "you-said"`.
 3. **Numbers need provenance.** A number appears only if it is in the repo (`repo`), the user stated it (`you-said`), or a reproducible measurement exists (`measured`, with `evidence` naming how and when). No rounding up, no "about 10x" without a basis. Missing number: write the sentence without it.
 4. **Choose excerpts that show judgement:** a tricky invariant, a performance-critical loop, an abstraction boundary, the fix for the hardest bug. Never boilerplate or config.
 5. **Diagram honestly.** Nodes are real components or services; `layer` 0 is closest to the user. Five to nine nodes. No aspirational boxes.
